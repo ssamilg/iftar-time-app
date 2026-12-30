@@ -138,4 +138,45 @@ describe('store fetchAllTimes product rules', () => {
     expect(getDiyanetPrayerTimes).toHaveBeenCalledTimes(2)
     expect(getAladhanPrayerTimes).not.toHaveBeenCalled()
   })
+
+  it('uses usable Diyanet localStorage cache when the browser is offline', async () => {
+    vi.stubGlobal('navigator', { onLine: false })
+    getDiyanetPrayerTimes.mockResolvedValue(usablePair())
+    const store = useStore()
+
+    await store.fetchAllTimes()
+
+    expect(store.dataSource).toBe('diyanet')
+    expect(store.fetchError).toBe(false)
+    expect(store.hasCountdownData).toBe(true)
+    expect(store.prayerTimes?.data?.timings?.Maghrib).toBe('18:10')
+    expect(store.nextDayTimes?.data?.timings?.Fajr).toBe('05:30')
+    expect(getDiyanetPrayerTimes).toHaveBeenCalledTimes(1)
+    expect(getAladhanPrayerTimes).not.toHaveBeenCalled()
+  })
+
+  it('keeps the offline screen when offline and Diyanet cache is unusable', async () => {
+    vi.stubGlobal('navigator', { onLine: false })
+    getDiyanetPrayerTimes.mockRejectedValue(new Error('No cache'))
+    const store = useStore()
+
+    await expect(store.fetchAllTimes()).rejects.toThrow('Offline')
+
+    expect(store.fetchError).toBe(true)
+    expect(store.fetchErrorCopy.title).toBe('Bağlantı yok')
+    expect(store.dataSource).toBe(null)
+    expect(getAladhanPrayerTimes).not.toHaveBeenCalled()
+  })
+
+  it('keeps ?demo=offline on the offline screen without reading Diyanet cache', async () => {
+    getPreviewDemoMode.mockReturnValue('offline')
+    getDiyanetPrayerTimes.mockResolvedValue(usablePair())
+    const store = useStore()
+
+    await expect(store.fetchAllTimes()).rejects.toThrow('Offline')
+
+    expect(store.fetchErrorCopy.title).toBe('Bağlantı yok')
+    expect(getDiyanetPrayerTimes).not.toHaveBeenCalled()
+    expect(getAladhanPrayerTimes).not.toHaveBeenCalled()
+  })
 })

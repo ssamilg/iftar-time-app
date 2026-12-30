@@ -119,13 +119,32 @@ self.addEventListener('fetch', (event) => {
   }
 })
 
-async function matchCached(request) {
-  const exact = await caches.match(request)
-  if (exact) {
-    return exact
+function canCacheResponse(response, request) {
+  let canCache = false
+
+  if (response && response.ok) {
+    canCache = true
+  } else if (response && response.type === 'opaque') {
+    try {
+      const url = new URL(typeof request === 'string' ? request : request.url)
+      canCache = url.hostname !== 'fonts.googleapis.com'
+    } catch (error) {
+      canCache = false
+    }
   }
 
-  return caches.match(request, { ignoreSearch: true })
+  return canCache
+}
+
+async function matchCached(request) {
+  return caches.match(request, { ignoreVary: true })
+}
+
+async function putInRuntimeCache(request, response) {
+  if (canCacheResponse(response, request)) {
+    const cache = await caches.open(RUNTIME_CACHE)
+    await cache.put(request, response.clone())
+  }
 }
 
 async function cacheFirst(request) {
@@ -135,21 +154,15 @@ async function cacheFirst(request) {
   }
 
   const response = await fetch(request)
-  if (response && response.ok) {
-    const cache = await caches.open(RUNTIME_CACHE)
-    cache.put(request, response.clone())
-  }
+  await putInRuntimeCache(request, response)
   return response
 }
 
 async function staleWhileRevalidate(request) {
-  const cache = await caches.open(RUNTIME_CACHE)
   const cached = (await matchCached(request)) || null
   const networkPromise = fetch(request)
-    .then((response) => {
-      if (response && response.ok) {
-        cache.put(request, response.clone())
-      }
+    .then(async (response) => {
+      await putInRuntimeCache(request, response)
       return response
     })
     .catch(() => cached)

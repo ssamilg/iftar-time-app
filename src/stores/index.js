@@ -214,11 +214,30 @@ export const useStore = defineStore('index', {
       let result = null
 
       try {
-        if (demoMode === 'offline' || isBrowserOffline()) {
+        if (demoMode === 'offline') {
           if (isCurrentFetchGeneration(this.fetchGeneration, generation)) {
             markFetchFailed(this, { offline: true })
           }
           lastError = new Error('Offline')
+        } else if (isBrowserOffline()) {
+          try {
+            const diyanetResult = await getDiyanetPrayerTimes(this.selectedCity)
+
+            if (!isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+              lastError = null
+            } else if (isUsablePair(diyanetResult)) {
+              applyResult(this, diyanetResult, 'diyanet')
+            } else {
+              markFetchFailed(this, { offline: true })
+              lastError = new Error('Offline')
+            }
+          } catch (error) {
+            console.error('Offline Diyanet cache read failed:', error)
+            if (isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+              markFetchFailed(this, { offline: true })
+            }
+            lastError = new Error('Offline')
+          }
         } else if (demoMode === 'retrying') {
           this.retryAttempt = 2
         } else if (demoMode === 'fallback') {
