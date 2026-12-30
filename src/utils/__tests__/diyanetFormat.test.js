@@ -1,10 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { formatDiyanetDay, getDateStr, normalizeTurkish, parseHijriDate } from '../diyanetFormat.js'
+import {
+  formatDiyanetDay,
+  getDateStr,
+  hasUsableDiyanetCache,
+  normalizeTurkish,
+  parseHijriDate
+} from '../diyanetFormat.js'
 import { cities } from '../../data/cities.js'
 
 describe('getDateStr', () => {
   it('formats dates as DD.MM.YYYY for Diyanet lookups', () => {
     expect(getDateStr(new Date(2026, 2, 9))).toBe('09.03.2026')
+  })
+})
+
+describe('hasUsableDiyanetCache', () => {
+  it('rejects caches that only cover today (tomorrow missing)', () => {
+    const now = new Date(2026, 2, 9)
+    const cache = [{ MiladiTarihKisa: '09.03.2026' }]
+
+    expect(hasUsableDiyanetCache(cache, now)).toBe(false)
+  })
+
+  it('accepts caches that cover today and tomorrow', () => {
+    const now = new Date(2026, 2, 9)
+    const cache = [{ MiladiTarihKisa: '09.03.2026' }, { MiladiTarihKisa: '10.03.2026' }]
+
+    expect(hasUsableDiyanetCache(cache, now)).toBe(true)
   })
 })
 

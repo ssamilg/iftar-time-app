@@ -53,6 +53,10 @@ Before coding: run `npm audit`. New dependencies an agent adds must not introduc
 - Do **not** implement product specs in the same PR that only proposes them
 - Keep deps minimal; prefer extracting pure utils over large refactors
 
+## Product rules
+
+- For Turkish cities, the app must **never** switch to the Aladhan fallback automatically. Diyanet is primary; if it fails after retries, show an error and let the user choose `Yedek kaynaktan vakitleri göster`. The user must always be informed when times are not from Diyanet (see [SPEC-002.1](docs/specs/002.1-manual-fallback.md)).
+
 ## Boss workflow (two human approvals)
 
 1. **Brief → Spec** in `docs/specs/` (use `_template.md`; UI work needs mockup or concrete UI notes)

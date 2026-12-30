@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  canShowCountdown,
-  chooseTimesSource,
-  hasUsablePrayerPayload,
-  stripTimingOffset
-} from '../prayerPayload.js'
+import { canShowCountdown, hasUsablePrayerPayload, stripTimingOffset } from '../prayerPayload.js'
 
 const usable = {
   data: {
@@ -37,18 +32,6 @@ describe('canShowCountdown', () => {
 
   it('allows a countdown only when today and tomorrow are usable', () => {
     expect(canShowCountdown(usable, usable)).toBe(true)
-  })
-})
-
-describe('chooseTimesSource', () => {
-  it('prefers Diyanet when primary data is usable', () => {
-    expect(chooseTimesSource(true, true)).toBe('diyanet')
-    expect(chooseTimesSource(true, false)).toBe('diyanet')
-  })
-
-  it('selects Aladhan only when Diyanet failed and fallback succeeded', () => {
-    expect(chooseTimesSource(false, true)).toBe('aladhan')
-    expect(chooseTimesSource(false, false)).toBe(null)
   })
 })
 

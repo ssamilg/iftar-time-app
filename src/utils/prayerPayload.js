@@ -22,15 +22,3 @@ export function hasUsablePrayerPayload(payload) {
 export function canShowCountdown(prayerTimes, nextDayTimes) {
   return hasUsablePrayerPayload(prayerTimes) && hasUsablePrayerPayload(nextDayTimes)
 }
-
-export function chooseTimesSource(diyanetOk, aladhanOk) {
-  let source = null
-
-  if (diyanetOk) {
-    source = 'diyanet'
-  } else if (aladhanOk) {
-    source = 'aladhan'
-  }
-
-  return source
-}

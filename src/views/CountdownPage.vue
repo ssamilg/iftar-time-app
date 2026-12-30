@@ -75,12 +75,32 @@ const timerMode = computed(() => {
 const fetchData = async () => {
   try {
     await store.fetchAllTimes()
-    setAdhanTimeList()
-    showDua.value = false
-    emit('ready')
+    if (store.hasCountdownData) {
+      setAdhanTimeList()
+      showDua.value = false
+      emit('ready')
+    } else {
+      state.times = []
+    }
   } catch (error) {
     state.times = []
     console.error('Error fetching prayer times:', error)
+  }
+}
+
+const fetchFallbackData = async () => {
+  try {
+    await store.fetchFallbackTimes()
+    if (store.hasCountdownData) {
+      setAdhanTimeList()
+      showDua.value = false
+      emit('ready')
+    } else {
+      state.times = []
+    }
+  } catch (error) {
+    state.times = []
+    console.error('Error fetching fallback prayer times:', error)
   }
 }
 
@@ -208,24 +228,48 @@ onMounted(() => {
     <div
       v-if="store.isLoading"
       class="flex flex-col items-center justify-center w-full h-full animate-fade-in gap-6 py-8"
+      data-testid="loading-state"
     >
       <div class="loading-cycle">
         <i class="bi bi-sun-fill cycle-icon sun"></i>
         <i class="bi bi-moon-fill cycle-icon moon"></i>
         <i class="bi bi-stars cycle-icon stars"></i>
       </div>
-      <div class="text-lg opacity-80">Vakitler yükleniyor...</div>
+      <div class="text-lg opacity-80" data-testid="loading-status">
+        {{ store.loadingStatusMessage }}
+      </div>
     </div>
 
     <div
       v-else-if="store.fetchError || !store.hasCountdownData"
       role="alert"
       class="flex flex-col items-center justify-center w-full h-full animate-fade-in gap-4 px-6 py-8 text-center"
+      data-testid="error-state"
     >
       <i class="bi bi-exclamation-triangle text-4xl text-primary opacity-80" aria-hidden="true"></i>
-      <div class="text-2xl font-medium text-primary">Vakitler alınamadı</div>
-      <div class="text-base opacity-70 max-w-sm">Ağ bağlantınızı kontrol edin.</div>
-      <button type="button" class="btn btn-primary mt-2" @click="fetchData">Tekrar dene</button>
+      <div class="text-2xl font-medium text-primary" data-testid="error-title">
+        {{ store.fetchErrorCopy.title }}
+      </div>
+      <div class="text-base opacity-70 max-w-sm" data-testid="error-detail">
+        {{ store.fetchErrorCopy.detail }}
+      </div>
+      <button
+        type="button"
+        class="btn btn-primary mt-2"
+        data-testid="retry-button"
+        @click="fetchData"
+      >
+        Tekrar dene
+      </button>
+      <button
+        v-if="store.canOfferFallback"
+        type="button"
+        class="btn btn-ghost btn-sm"
+        data-testid="fallback-button"
+        @click="fetchFallbackData"
+      >
+        Yedek kaynaktan vakitleri göster
+      </button>
     </div>
 
     <div v-else class="w-full h-full">
@@ -275,10 +319,11 @@ onMounted(() => {
 
             <div
               v-if="store.isFallbackSource"
-              class="text-xs opacity-50 text-center mt-1"
+              role="status"
+              class="mt-3 mx-auto max-w-sm rounded-md border border-primary/30 bg-primary/15 px-3 py-2 text-sm text-center font-medium text-primary"
               data-testid="fallback-source-note"
             >
-              Kaynak: yedek (Aladhan)
+              Bu vakitler Diyanet'ten alınmadı, birkaç dakika fark olabilir.
             </div>
           </div>
         </div>
