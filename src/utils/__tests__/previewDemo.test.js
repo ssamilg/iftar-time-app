@@ -15,6 +15,7 @@ describe('previewDemo', () => {
     expect(getPreviewDemoMode('?demo=fallback')).toBe(null)
     expect(getPreviewDemoMode('?demo=retrying')).toBe(null)
     expect(getPreviewDemoMode('?demo=offline')).toBe(null)
+    expect(getPreviewDemoMode('?demo=ios')).toBe(null)
   })
 
   it('reads demo modes when debug flags are enabled', () => {
@@ -25,6 +26,7 @@ describe('previewDemo', () => {
     expect(getPreviewDemoMode('?demo=fallback')).toBe('fallback')
     expect(getPreviewDemoMode('?demo=retrying')).toBe('retrying')
     expect(getPreviewDemoMode('?demo=offline')).toBe('offline')
+    expect(getPreviewDemoMode('?demo=ios')).toBe('ios')
     expect(getPreviewDemoMode('?demo=other')).toBe(null)
   })
 })

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { queueOfflineAssetWarm } from '@/utils/registerServiceWorker.js'
 
 const props = defineProps({
   theme: {
@@ -72,6 +73,10 @@ const loadThemeAssets = async (theme) => {
     if (token === loadToken) {
       gridUrl.value = gridModule?.default || ''
       featureUrl.value = featureModule?.default || ''
+      const extraUrls = [gridUrl.value, featureUrl.value].filter(Boolean)
+      if (extraUrls.length > 0) {
+        queueOfflineAssetWarm({ delayMs: 300, extraUrls })
+      }
     }
   }
 }

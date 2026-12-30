@@ -1,3 +1,5 @@
+import { queueOfflineAssetWarm } from './registerServiceWorker.js'
+
 export const DEFAULT_THEME = 'islamic'
 
 export const THEME_FONT_HREF = {
@@ -64,6 +66,7 @@ export function applyThemeFont(theme) {
     }
 
     result = true
+    queueOfflineAssetWarm({ delayMs: 500, extraUrls: [href] })
   }
 
   return result
