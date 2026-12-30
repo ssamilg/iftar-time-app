@@ -84,7 +84,7 @@ export function cityPageMeta(cityName) {
     `${cityName} için iftar ve imsak sayacı ile namaz vakitleri. ` +
     `Ramazan 2027 imsakiyesi ve günlük vakitler iftar.app üzerinde.`
   const canonical = `${SITE_ORIGIN}${path}`
-  const heading = `${cityName} iftar vakti`
+  const heading = cityName
 
   return {
     slug,
@@ -103,22 +103,4 @@ export function escapeHtml(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-}
-
-export function buildCityDirectoryHtml() {
-  const links = cities
-    .slice()
-    .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-    .map((city) => {
-      const meta = cityPageMeta(city.name)
-      return `<a href="${meta.path}">${escapeHtml(city.name)}</a>`
-    })
-    .join('\n      ')
-
-  return `<nav class="city-seo-nav" aria-label="Türkiye şehir iftar vakitleri">
-    <p class="city-seo-nav__title">Türkiye iftar vakitleri</p>
-    <div class="city-seo-nav__links">
-      ${links}
-    </div>
-  </nav>`
 }

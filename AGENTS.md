@@ -56,6 +56,7 @@ Before coding: run `npm audit`. New dependencies an agent adds must not introduc
 ## Product rules
 
 - For Turkish cities, the app must **never** switch to the Aladhan fallback automatically. Diyanet is primary; if it fails after retries, show an error and let the user choose `Yedek kaynaktan vakitleri göster`. The user must always be informed when times are not from Diyanet (see [SPEC-002.1](docs/specs/002.1-manual-fallback.md)).
+- **Style beats SEO.** SEO work must never change what users see. No SEO-driven visible UI (link lists, marketing copy in the chrome, layout shifts, FOUC from prerender). The countdown header shows **only the city name** (an `<h1>` is fine only if it looks and behaves pixel-identically to the previous city label). Prefer title/meta/canonical/sitemap for discoverability.
 
 ## Boss workflow (two human approvals)
 

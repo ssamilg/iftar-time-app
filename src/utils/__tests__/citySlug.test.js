@@ -47,7 +47,7 @@ describe('getCityPath and cityPageMeta', () => {
     expect(getCityPath('İstanbul')).toBe('/istanbul')
 
     const meta = cityPageMeta('İstanbul')
-    expect(meta.heading).toBe('İstanbul iftar vakti')
+    expect(meta.heading).toBe('İstanbul')
     expect(meta.title).toContain('İstanbul iftar vakti')
     expect(meta.canonical).toBe('https://iftar.app/istanbul')
     expect(meta.htmlFileName).toBe('istanbul.html')

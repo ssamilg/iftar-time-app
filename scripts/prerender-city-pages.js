@@ -2,12 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cities } from '../src/data/cities.js'
-import {
-  SITE_ORIGIN,
-  buildCityDirectoryHtml,
-  cityPageMeta,
-  escapeHtml
-} from '../src/utils/citySlug.js'
+import { SITE_ORIGIN, cityPageMeta, escapeHtml } from '../src/utils/citySlug.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -61,19 +56,12 @@ function injectCityHtml(shellHtml, cityName) {
     /<link rel="canonical" href="[^"]*">/i,
     `<link rel="canonical" href="${safeCanonical}">`
   )
-  html = html.replace(/<div id="app"><\/div>/i, `<div id="app"><h1>${safeHeading}</h1></div>`)
+  html = html.replace(
+    /<div id="app"><\/div>/i,
+    `<div id="app"><h1 style="display:none">${safeHeading}</h1></div>`
+  )
 
   return html
-}
-
-function ensureCityNav(html) {
-  let result = html
-
-  if (!html.includes('class="city-seo-nav"')) {
-    result = html.replace('</body>', `${buildCityDirectoryHtml()}\n  </body>`)
-  }
-
-  return result
 }
 
 function buildSitemapXml() {
@@ -122,7 +110,7 @@ function assertPrerender(shellHtml) {
         missing.push(`${meta.slug}:description`)
       }
 
-      if (!html.includes(`<h1>${escapeHtml(meta.heading)}</h1>`)) {
+      if (!html.includes(`<h1 style="display:none">${escapeHtml(meta.heading)}</h1>`)) {
         missing.push(`${meta.slug}:h1`)
       }
 
@@ -132,6 +120,10 @@ function assertPrerender(shellHtml) {
 
       if (!html.includes(`property="og:url" content="${escapeHtml(meta.canonical)}"`)) {
         missing.push(`${meta.slug}:og:url`)
+      }
+
+      if (html.includes('city-seo-nav')) {
+        missing.push(`${meta.slug}:city-nav`)
       }
 
       if (meta.path.endsWith('/')) {
@@ -164,6 +156,10 @@ function assertPrerender(shellHtml) {
     throw new Error('Built index.html is missing #app')
   }
 
+  if (shellHtml.includes('city-seo-nav')) {
+    throw new Error('Home shell must not include city-seo-nav')
+  }
+
   if (missing.length > 0) {
     throw new Error(`Prerender assertion failed: ${missing.slice(0, 10).join(', ')}`)
   }
@@ -171,9 +167,7 @@ function assertPrerender(shellHtml) {
 
 function main() {
   const shellPath = join(distDir, 'index.html')
-  const shellHtml = ensureCityNav(readFileSync(shellPath, 'utf8'))
-
-  writeFileSync(shellPath, shellHtml)
+  const shellHtml = readFileSync(shellPath, 'utf8')
 
   for (const city of cities) {
     const meta = cityPageMeta(city.name)
