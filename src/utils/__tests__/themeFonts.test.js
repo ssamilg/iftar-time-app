@@ -1,5 +1,12 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
-import { DEFAULT_THEME, THEME_FONT_HREF, applyThemeFont, getThemeFontHref } from '../themeFonts'
+import {
+  DEFAULT_THEME,
+  THEME_FONT_HREF,
+  applyThemeFont,
+  getSettingsThemeFontHref,
+  getThemeFontHref,
+  loadSettingsThemeFonts
+} from '../themeFonts'
 
 function createFakeDocument() {
   const nodes = new Map()
@@ -66,5 +73,23 @@ describe('themeFonts', () => {
     expect(preload.href).toBe(THEME_FONT_HREF.ottoman)
     expect(preload.rel).toBe('preload')
     expect(preload.as).toBe('style')
+  })
+
+  it('loads subsetted settings preview fonts only when requested', () => {
+    const href = getSettingsThemeFontHref()
+
+    expect(href).toContain('family=Prata')
+    expect(href).toContain('family=Aref+Ruqaa:wght@700')
+    expect(href).toContain(
+      `text=${encodeURIComponent('ModernDarkIslamicSufiOttomanSeljukAndalusDigitalSSGDune')}`
+    )
+    expect(fakeDocument.getElementById('theme-font-settings-preview')).toBeNull()
+
+    loadSettingsThemeFonts()
+    loadSettingsThemeFonts()
+
+    const preview = fakeDocument.getElementById('theme-font-settings-preview')
+    expect(preview.href).toBe(href)
+    expect(fakeDocument._nodes.size).toBe(1)
   })
 })

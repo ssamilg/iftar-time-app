@@ -45,8 +45,14 @@ const isVisible = computed(() => {
   return Object.prototype.hasOwnProperty.call(THEME_ASSETS, props.theme)
 })
 
+const toCssUrl = (value) => {
+  const escaped = String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+  const result = `url("${escaped}")`
+  return result
+}
+
 const gridStyle = computed(() => {
-  const result = gridUrl.value ? { backgroundImage: `url(${gridUrl.value})` } : undefined
+  const result = gridUrl.value ? { backgroundImage: toCssUrl(gridUrl.value) } : undefined
   return result
 })
 
@@ -54,10 +60,10 @@ const loadThemeAssets = async (theme) => {
   const token = ++loadToken
   const loaders = THEME_ASSETS[theme]
 
-  if (!loaders) {
-    gridUrl.value = ''
-    featureUrl.value = ''
-  } else {
+  gridUrl.value = ''
+  featureUrl.value = ''
+
+  if (loaders) {
     const [gridModule, featureModule] = await Promise.all([
       loaders.grid ? loaders.grid() : Promise.resolve(null),
       loaders.feature ? loaders.feature() : Promise.resolve(null)

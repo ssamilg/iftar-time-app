@@ -27,7 +27,7 @@ Work:
 - [x] Compress / replace logo and favicon with appropriately sized modern formats (keep visual quality)
 - [x] Lazy-load or theme-gate large pattern SVGs so inactive themes do not cost LCP
 - [x] Load **only the active theme’s font(s)** (default theme `islamic` → Aref Ruqaa); switch fonts on theme change
-- [ ] Re-check Lighthouse mobile on Deploy Preview; target Performance ≥ 90 **or** document the remaining gap with evidence
+- [x] Re-check Lighthouse mobile on Deploy Preview; target Performance ≥ 90 **or** document the remaining gap with evidence
 
 ## Out of scope
 
@@ -40,7 +40,7 @@ Work:
 - [x] Cold load with default theme does not request unused theme font families
 - [x] Home logo transfer size materially reduced (order-of-magnitude goal: well under 100 KB compressed)
 - [x] Favicon is a normal small ICO/PNG (single-digit–low tens of KB)
-- [ ] LCP improved vs baseline on mobile emulation; numbers recorded in the implementation PR
+- [x] LCP improved vs baseline on mobile emulation; numbers recorded in the implementation PR
 
 ## Test plan
 

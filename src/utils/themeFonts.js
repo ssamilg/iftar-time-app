@@ -15,6 +15,22 @@ export const THEME_FONT_HREF = {
 
 const STYLESHEET_ID = 'theme-font-stylesheet'
 const PRELOAD_ID = 'theme-font-preload'
+const SETTINGS_PREVIEW_ID = 'theme-font-settings-preview'
+
+const THEME_LABEL_TEXT = 'ModernDarkIslamicSufiOttomanSeljukAndalusDigitalSSGDune'
+
+const SETTINGS_FONT_FAMILIES = [
+  'Inter:wght@700',
+  'Roboto:wght@700',
+  'Aref+Ruqaa:wght@700',
+  'El+Messiri:wght@700',
+  'Prata',
+  'Faculty+Glyphic',
+  'Amiri:wght@700',
+  'VT323',
+  'Poppins:wght@600',
+  'Chakra+Petch:wght@600'
+]
 
 export function getThemeFontHref(theme) {
   const href = THEME_FONT_HREF[theme] || THEME_FONT_HREF[DEFAULT_THEME]
@@ -47,6 +63,32 @@ export function applyThemeFont(theme) {
       stylesheet.href = href
     }
 
+    result = true
+  }
+
+  return result
+}
+
+export function getSettingsThemeFontHref() {
+  const familyQuery = SETTINGS_FONT_FAMILIES.map((family) => `family=${family}`).join('&')
+  const href =
+    `https://fonts.googleapis.com/css2?${familyQuery}` +
+    `&text=${encodeURIComponent(THEME_LABEL_TEXT)}&display=swap`
+  return href
+}
+
+export function loadSettingsThemeFonts() {
+  let result = false
+
+  if (typeof document !== 'undefined') {
+    let stylesheet = document.getElementById(SETTINGS_PREVIEW_ID)
+    if (!stylesheet) {
+      stylesheet = document.createElement('link')
+      stylesheet.id = SETTINGS_PREVIEW_ID
+      stylesheet.rel = 'stylesheet'
+      stylesheet.href = getSettingsThemeFontHref()
+      document.head.appendChild(stylesheet)
+    }
     result = true
   }
 
