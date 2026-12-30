@@ -1,4 +1,4 @@
-const DEMO_MODES = new Set(['error', 'fallback', 'retrying', 'offline'])
+const DEMO_MODES = new Set(['error', 'fallback', 'retrying', 'offline', 'ios'])
 
 export function isPreviewDemoEnabled() {
   return import.meta.env.DEV === true || import.meta.env.VITE_ENABLE_DEBUG_FLAGS === 'true'

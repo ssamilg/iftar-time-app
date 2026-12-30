@@ -37,4 +37,4 @@ See [`ROADMAP.md`](./ROADMAP.md) for order. Individual specs:
 | [002.1](./002.1-manual-fallback.md) | Manual Aladhan fallback only; Diyanet retries; offline gating |
 | [003](./003-mobile-performance.md) | Mobile LCP / fonts / image weight |
 | [004](./004-seo-city-pages.md) | Prerendered city pages + sitemap (approved 30 Dec 2026) |
-| [005](./005-pwa.md) | PWA install + offline shell (manifest, SW, header download icon) |
+| [005](./005-pwa.md) | PWA install + offline shell (approved 30 Dec 2026) |

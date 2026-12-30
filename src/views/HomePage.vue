@@ -13,6 +13,7 @@ import {
   syncCityPath,
   syncHomePath
 } from '@/utils/citySeo'
+import { markStandaloneCityReady, shouldPromptStandaloneCity } from '@/utils/pwaDisplay'
 
 const store = useStore()
 const city = ref(localStorage.getItem('selectedCity') || 'Ankara')
@@ -75,6 +76,7 @@ const openCountdownForCity = (selectedCity, { syncPath = false } = {}) => {
 }
 
 const handleStart = (selectedCity) => {
+  markStandaloneCityReady()
   openCountdownForCity(selectedCity, { syncPath: false })
 }
 
@@ -103,7 +105,14 @@ const bootFromLocation = () => {
   const matched = slug ? findCityBySlug(slug) : null
   let bootedFromCityPath = false
 
-  if (matched) {
+  if (shouldPromptStandaloneCity()) {
+    showCountdown.value = false
+    if (isOnCityPath()) {
+      syncHomePath()
+    } else {
+      applyHomeDocumentMeta()
+    }
+  } else if (matched) {
     openCountdownForCity(matched.name, { syncPath: true })
     applyCityDocumentMeta(matched.name)
     bootedFromCityPath = true

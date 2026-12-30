@@ -1,15 +1,24 @@
 <script setup>
 import dayjs from 'dayjs'
 import 'dayjs/locale/tr'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useStore } from '@/stores'
 import CountdownTimer from '@/components/CountdownTimer.vue'
 import PrayerTimes from '@/components/PrayerTimes.vue'
 import ImsakiyeDrawer from '@/components/ImsakiyeDrawer.vue'
+import InstallDrawer from '@/components/InstallDrawer.vue'
 import SettingsPage from '@/views/SettingsPage.vue'
 import { getHijriMonthById } from '@/constants/hijriMonths'
 import { applyClockTime, resolveTimerMode } from '@/utils/prayerCountdown'
 import { timesTRTranslation } from '@/utils/prayerLabels'
+import { isStandaloneDisplay } from '@/utils/pwaDisplay'
+import {
+  INSTALL_VARIANTS,
+  createInstallPromptController,
+  getIosInstallVariant,
+  resolveInstallUiState,
+  shouldForceIosInstallDemo
+} from '@/utils/pwaInstall'
 
 dayjs.locale('tr')
 
@@ -35,11 +44,44 @@ const showPrayerTimes = ref(localStorage.getItem('showPrayerTimes') !== 'false')
 const showPattern = ref(localStorage.getItem('showPattern') !== 'false')
 const showDua = ref(false)
 const showImsakiye = ref(false)
+const showInstallDrawer = ref(false)
+const canPromptAndroid = ref(false)
+const isInstalled = ref(isStandaloneDisplay())
+const iosVariant = ref(
+  getIosInstallVariant(
+    typeof navigator !== 'undefined' ? navigator.userAgent : '',
+    typeof navigator !== 'undefined' ? navigator.platform : '',
+    typeof navigator !== 'undefined' ? navigator.maxTouchPoints || 0 : 0
+  )
+)
+const forceIosDemo = ref(shouldForceIosInstallDemo())
+
+let installPromptController = null
+let unsubscribeInstallPrompt = null
 
 const state = reactive({
   times: [],
   isNextSahur: false,
   nextTimeLabel: ''
+})
+
+const installUi = computed(() => {
+  return resolveInstallUiState({
+    standalone: isInstalled.value,
+    iosVariant: iosVariant.value,
+    canPromptAndroid: canPromptAndroid.value,
+    forceIosDemo: forceIosDemo.value
+  })
+})
+
+const installDrawerVariant = computed(() => {
+  let variant = iosVariant.value || INSTALL_VARIANTS.SAFARI_CURRENT
+
+  if (forceIosDemo.value && !iosVariant.value) {
+    variant = INSTALL_VARIANTS.SAFARI_CURRENT
+  }
+
+  return variant
 })
 
 const displayCity = computed(() => {
@@ -218,8 +260,29 @@ const handleDuaVisibility = (isVisible) => {
   showDua.value = isVisible
 }
 
+const handleInstallClick = async () => {
+  if (installUi.value.mode === 'android') {
+    await installPromptController?.prompt()
+  } else if (installUi.value.mode === 'ios') {
+    showInstallDrawer.value = true
+  }
+}
+
 onMounted(() => {
   fetchData()
+
+  installPromptController = createInstallPromptController()
+  unsubscribeInstallPrompt = installPromptController.subscribe(({ canPrompt, installed }) => {
+    canPromptAndroid.value = canPrompt
+    if (installed) {
+      isInstalled.value = true
+    }
+  })
+})
+
+onUnmounted(() => {
+  unsubscribeInstallPrompt?.()
+  installPromptController?.dispose()
 })
 </script>
 
@@ -276,31 +339,50 @@ onMounted(() => {
       <div class="flex flex-col h-full">
         <div class="flex justify-center pt-8">
           <div class="basis-auto">
-            <div class="flex items-center justify-center w-full gap-4">
-              <div class="basis-auto">
-                <div class="text-2xl flex items-center gap-4">
-                  <h1 class="basis-auto" @click="handleSettingsClick">
-                    {{ displayCity }}
-                  </h1>
+            <div class="flex flex-wrap items-center justify-center w-full gap-x-4 gap-y-2 px-3">
+              <h1
+                class="text-2xl whitespace-nowrap"
+                data-testid="city-heading"
+                @click="handleSettingsClick"
+              >
+                {{ displayCity }}
+              </h1>
 
-                  <button
-                    type="button"
-                    class="btn btn-circle btn-primary btn-ghost btn-sm"
-                    aria-label="İmsakiye"
-                    @click="showImsakiye = true"
-                  >
-                    <i class="bi bi-calendar3" aria-hidden="true"></i>
-                  </button>
+              <div class="flex items-center gap-4 shrink-0" data-testid="header-actions">
+                <button
+                  type="button"
+                  class="btn btn-circle btn-primary btn-ghost btn-sm"
+                  aria-label="İmsakiye"
+                  @click="showImsakiye = true"
+                >
+                  <i class="bi bi-calendar3" aria-hidden="true"></i>
+                </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-circle btn-primary btn-ghost btn-sm"
-                    aria-label="Ayarlar"
-                    @click="handleSettingsClick"
-                  >
-                    <i class="bi bi-gear" aria-hidden="true"></i>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  class="btn btn-circle btn-primary btn-ghost btn-sm"
+                  aria-label="Ayarlar"
+                  @click="handleSettingsClick"
+                >
+                  <i class="bi bi-gear" aria-hidden="true"></i>
+                </button>
+
+                <button
+                  v-if="installUi.showButton"
+                  type="button"
+                  class="btn btn-circle btn-primary btn-ghost btn-sm"
+                  data-testid="install-button"
+                  :aria-label="installUi.ariaLabel"
+                  @click="handleInstallClick"
+                >
+                  <i class="bi bi-download" aria-hidden="true"></i>
+                </button>
+                <span
+                  v-else-if="installUi.reserveSlot"
+                  class="btn btn-circle btn-sm invisible pointer-events-none"
+                  aria-hidden="true"
+                  data-testid="install-slot"
+                ></span>
               </div>
             </div>
 
@@ -371,6 +453,12 @@ onMounted(() => {
       :show="showImsakiye"
       :monthly-times="store.monthlyTimes"
       @close="showImsakiye = false"
+    />
+
+    <InstallDrawer
+      :show="showInstallDrawer"
+      :variant="installDrawerVariant"
+      @close="showInstallDrawer = false"
     />
 
     <SettingsPage
