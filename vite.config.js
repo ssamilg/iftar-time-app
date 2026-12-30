@@ -6,6 +6,7 @@ import { cityPagesPlugin } from './vite-plugin-city-pages.js'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  appType: 'mpa',
   plugins: [vue(), cityPagesPlugin()],
   resolve: {
     alias: {
