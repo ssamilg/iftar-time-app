@@ -1,5 +1,10 @@
 import axios from 'axios'
-import { formatDiyanetDay, getDateStr, normalizeTurkish } from '@/utils/diyanetFormat'
+import {
+  formatDiyanetDay,
+  getDateStr,
+  hasUsableDiyanetCache,
+  normalizeTurkish
+} from '@/utils/diyanetFormat'
 import { DIYANET_ATTEMPT_TIMEOUT_MS } from '@/utils/fetchResilience'
 
 const API_BASE = 'https://ezanvakti.emushaf.net'
@@ -31,10 +36,8 @@ function getCachedTimes(cityName) {
 
   if (raw) {
     const parsed = JSON.parse(raw)
-    const todayStr = getDateStr(new Date())
-    const hasToday = parsed.some((item) => item.MiladiTarihKisa === todayStr)
 
-    if (hasToday) {
+    if (hasUsableDiyanetCache(parsed)) {
       result = parsed
     }
   }

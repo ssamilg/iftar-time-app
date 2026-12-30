@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   DIYANET_ATTEMPT_TIMEOUT_MS,
   DIYANET_MAX_ATTEMPTS,
@@ -7,6 +7,7 @@ import {
   isBrowserOffline,
   isCurrentFetchGeneration,
   nextFetchGeneration,
+  raceWithTimeout,
   shouldOfferAladhanFallback,
   shouldShowRetryStatus,
   worstCaseDiyanetWaitMs
@@ -35,10 +36,25 @@ describe('fetchResilience', () => {
     expect(formatRetryStatusMessage(3)).toBe('Vakitler alınıyor, yeniden deneniyor (3/3)')
   })
 
-  it('documents worst-case Diyanet wait as 3 timeouts plus 2 backoffs', () => {
+  it('documents worst-case Diyanet wait as 3 attempt deadlines plus 2 backoffs', () => {
     expect(DIYANET_MAX_ATTEMPTS).toBe(3)
     expect(DIYANET_ATTEMPT_TIMEOUT_MS).toBe(5000)
     expect(DIYANET_RETRY_BACKOFF_MS).toBe(1000)
     expect(worstCaseDiyanetWaitMs()).toBe(17000)
+  })
+
+  it('enforces a per-attempt wall-clock deadline', async () => {
+    vi.useFakeTimers()
+
+    const slow = new Promise((resolve) => {
+      setTimeout(() => resolve('late'), 10000)
+    })
+    const raced = raceWithTimeout(slow, 1000, 'deadline')
+
+    const assertion = expect(raced).rejects.toThrow('deadline')
+    await vi.advanceTimersByTimeAsync(1000)
+    await assertion
+
+    vi.useRealTimers()
   })
 })

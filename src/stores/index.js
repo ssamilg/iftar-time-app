@@ -5,12 +5,14 @@ import { getAladhanPrayerTimes } from '@/services/aladhanService'
 import { canShowCountdown, hasUsablePrayerPayload } from '@/utils/prayerPayload'
 import { getPreviewDemoMode } from '@/utils/previewDemo'
 import {
+  DIYANET_ATTEMPT_TIMEOUT_MS,
   DIYANET_MAX_ATTEMPTS,
   DIYANET_RETRY_BACKOFF_MS,
   formatRetryStatusMessage,
   isBrowserOffline,
   isCurrentFetchGeneration,
   nextFetchGeneration,
+  raceWithTimeout,
   shouldOfferAladhanFallback,
   shouldShowRetryStatus,
   sleep
@@ -58,7 +60,11 @@ async function loadDiyanetWithRetries(store, generation) {
     store.retryAttempt = attempt
 
     try {
-      const diyanetResult = await getDiyanetPrayerTimes(store.selectedCity)
+      const diyanetResult = await raceWithTimeout(
+        getDiyanetPrayerTimes(store.selectedCity),
+        DIYANET_ATTEMPT_TIMEOUT_MS,
+        `Diyanet attempt ${attempt} timed out`
+      )
 
       if (!isCurrentFetchGeneration(store.fetchGeneration, generation)) {
         break

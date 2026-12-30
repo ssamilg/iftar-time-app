@@ -47,3 +47,18 @@ export function sleep(ms) {
     setTimeout(resolve, ms)
   })
 }
+
+export function raceWithTimeout(promise, timeoutMs, message = 'Attempt timeout') {
+  let timeoutId = null
+  const timeoutPromise = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error(message))
+    }, timeoutMs)
+  })
+
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId)
+    }
+  })
+}

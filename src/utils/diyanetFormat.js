@@ -4,6 +4,22 @@ export function getDateStr(date) {
   return `${dd}.${mm}.${date.getFullYear()}`
 }
 
+export function hasUsableDiyanetCache(timesArray, now = new Date()) {
+  let usable = false
+
+  if (Array.isArray(timesArray) && timesArray.length > 0) {
+    const todayStr = getDateStr(now)
+    const tomorrow = new Date(now)
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const tomorrowStr = getDateStr(tomorrow)
+    const hasToday = timesArray.some((item) => item.MiladiTarihKisa === todayStr)
+    const hasTomorrow = timesArray.some((item) => item.MiladiTarihKisa === tomorrowStr)
+    usable = hasToday && hasTomorrow
+  }
+
+  return usable
+}
+
 export function normalizeTurkish(str) {
   return str
     .replace(/İ/g, 'I')
