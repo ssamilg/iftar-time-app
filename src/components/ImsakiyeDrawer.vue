@@ -197,6 +197,9 @@ watch(
           @touchmove="onDragMove"
           @touchend="onDragEnd"
         >
+          <div v-if="!monthlyTimes.length" class="text-center text-sm opacity-60 py-8 px-4">
+            Bu ay için imsakiye verisi yok.
+          </div>
           <div
             v-for="day in monthlyTimes"
             :key="day.MiladiTarihKisa"

@@ -56,14 +56,16 @@ const sahurTime = computed(() => {
 
 const targetTime = computed(() => {
   const mode = checkTimerMode()
-  if (mode === 'sahur') {
-    const sahur = sahurTime.value
+  let target = iftarTime.value
+
+  if (mode === 'sahur' && sahurTime.value) {
+    target = new Date(sahurTime.value.getTime())
     if (state.isNextSahur) {
-      sahur.setDate(sahur.getDate() + 1)
+      target.setDate(target.getDate() + 1)
     }
-    return sahur
   }
-  return iftarTime.value
+
+  return target
 })
 
 const timerMode = computed(() => {
@@ -77,12 +79,16 @@ const fetchData = async () => {
     showDua.value = false
     emit('ready')
   } catch (error) {
+    state.times = []
     console.error('Error fetching prayer times:', error)
   }
 }
 
 const setAdhanTimeList = () => {
-  if (!store.prayerTimes) return
+  if (!store.prayerTimes) {
+    state.times = []
+    return
+  }
 
   const { timings } = store.prayerTimes.data
 
@@ -111,9 +117,9 @@ const setAdhanTimeList = () => {
 }
 
 const getAdhanTime = (name) => {
-  let adhanTime = new Date()
+  let adhanTime = null
 
-  if (store.prayerTimes && store.nextDayTimes) {
+  if (store.hasCountdownData) {
     const { timings } = state.isNextSahur ? store.nextDayTimes.data : store.prayerTimes.data
     const time = timings[name]
     const now = new Date()
@@ -124,13 +130,19 @@ const getAdhanTime = (name) => {
 }
 
 const checkTimerMode = () => {
-  const resolved = resolveTimerMode(new Date(), sahurTime.value, iftarTime.value)
+  let mode = 'iftar'
 
-  if (resolved.isNextSahur) {
-    state.isNextSahur = true
+  if (sahurTime.value && iftarTime.value) {
+    const resolved = resolveTimerMode(new Date(), sahurTime.value, iftarTime.value)
+
+    if (resolved.isNextSahur) {
+      state.isNextSahur = true
+    }
+
+    mode = resolved.mode
   }
 
-  return resolved.mode
+  return mode
 }
 
 const formattedDate = computed(() => {
@@ -205,9 +217,18 @@ onMounted(() => {
       <div class="text-lg opacity-80">Vakitler yükleniyor...</div>
     </div>
 
+    <div
+      v-else-if="store.fetchError || !store.hasCountdownData"
+      class="flex flex-col items-center justify-center w-full h-full animate-fade-in gap-4 px-6 py-8 text-center"
+    >
+      <i class="bi bi-exclamation-triangle text-4xl text-primary opacity-80" aria-hidden="true"></i>
+      <div class="text-2xl font-medium text-primary">Vakitler alınamadı</div>
+      <div class="text-base opacity-70 max-w-sm">Ağ bağlantınızı kontrol edin.</div>
+      <button type="button" class="btn btn-primary mt-2" @click="fetchData">Tekrar dene</button>
+    </div>
+
     <div v-else class="w-full h-full">
       <div class="flex flex-col h-full">
-        <!-- Top: City Info -->
         <div class="flex justify-center pt-8">
           <div class="basis-auto">
             <div class="flex items-center justify-center w-full gap-4">
@@ -250,13 +271,20 @@ onMounted(() => {
                 {{ formattedHijriDate }}
               </div>
             </div>
+
+            <div
+              v-if="store.isFallbackSource"
+              class="text-xs opacity-50 text-center mt-1"
+              data-testid="fallback-source-note"
+            >
+              Kaynak: yedek (Aladhan)
+            </div>
           </div>
         </div>
 
-        <!-- Middle: Counter - Now with flex-grow to center it -->
         <div class="flex-grow flex items-center justify-center">
           <CountdownTimer
-            v-if="!store.isLoading"
+            v-if="store.hasCountdownData && targetTime"
             :target-time="targetTime"
             :mode="timerMode"
             :show-seconds="showSeconds"
@@ -265,7 +293,6 @@ onMounted(() => {
           />
         </div>
 
-        <!-- Bottom: Prayer Times or Dua - Now positioned at the bottom -->
         <div class="mb-4">
           <transition name="fade" mode="out-in">
             <div v-if="showDua" class="dua-container blur-2px">
@@ -279,7 +306,7 @@ onMounted(() => {
                 <p>Amin</p>
               </div>
             </div>
-            <PrayerTimes v-else-if="showPrayerTimes" :times="state.times" />
+            <PrayerTimes v-else-if="showPrayerTimes && state.times.length" :times="state.times" />
           </transition>
         </div>
 
@@ -294,14 +321,12 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Imsakiye Drawer -->
     <ImsakiyeDrawer
       :show="showImsakiye"
       :monthly-times="store.monthlyTimes"
       @close="showImsakiye = false"
     />
 
-    <!-- Settings Modal -->
     <SettingsPage
       v-if="showSettings"
       :current-city="store.selectedCity"
@@ -320,7 +345,6 @@ onMounted(() => {
 </template>
 
 <style lang="scss">
-// Add smooth transitions for prayer time items
 .flex-enter-active,
 .flex-leave-active {
   transition: all 0.3s ease;

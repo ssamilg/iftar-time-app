@@ -31,17 +31,19 @@ const currentTimeIndex = computed(() => {
 
 const displayTimes = computed(() => {
   const times = [...props.times]
+  let result = times
 
-  if (currentTimeIndex.value === -1) {
-    times.pop()
-    times.unshift({
+  if (times.length >= 6 && currentTimeIndex.value === -1) {
+    result = [...times]
+    result.pop()
+    result.unshift({
       ...props.times[5],
       name: 'Yatsı',
       time: 'dün'
     })
   }
 
-  return times
+  return result
 })
 
 const getTimeClasses = (index) => ({

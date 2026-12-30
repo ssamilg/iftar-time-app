@@ -52,7 +52,6 @@ Before coding: run `npm audit`. New dependencies an agent adds must not introduc
 - Keep Turkish orthography correct (`İ` / `ı`, `ş`, `ğ`, …) — do not “ASCII-fix” UI strings
 - Do **not** implement product specs in the same PR that only proposes them
 - Keep deps minimal; prefer extracting pure utils over large refactors
-- Faded past prayer rows (`.prayer-time-past` / `opacity-40`) are intentional — do **not** change their opacity, color, or font size for contrast
 
 ## Boss workflow (two human approvals)
 
