@@ -3,6 +3,7 @@
 - **Status:** done
 - **Priority:** P0
 - **Owner approval (1):** approved in chat on 30 Dec 2026 (full plan including Aladhan fallback)
+- **Superseded in part by:** [SPEC-002.1](./002.1-manual-fallback.md) — automatic Aladhan fallback for Turkish cities is **no longer allowed**; fallback must be an explicit user choice after Diyanet retries fail. Error UI, empty-payload guards, cache behavior, and preview demo harness from this spec remain.
 - **Related audit:** 2026-12-14 (re-verified 2026-12-30)
 
 ## Problem

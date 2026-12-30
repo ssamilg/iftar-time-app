@@ -33,7 +33,8 @@ See [`ROADMAP.md`](./ROADMAP.md) for order. Individual specs:
 | Spec | Summary |
 |------|---------|
 | [001](./001-quick-wins.md) | HTML/a11y/cache/contrast quick wins |
-| [002](./002-data-resilience.md) | API error + retry + Aladhan fallback |
+| [002](./002-data-resilience.md) | API error + retry + Aladhan fallback (auto-fallback superseded by 002.1) |
+| [002.1](./002.1-manual-fallback.md) | Manual Aladhan fallback only; Diyanet retries; offline gating |
 | [003](./003-mobile-performance.md) | Mobile LCP / fonts / image weight |
 | [004](./004-seo-city-pages.md) | Prerendered city pages + sitemap |
 | [005](./005-pwa.md) | Manifest + offline service worker |

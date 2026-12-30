@@ -1,9 +1,10 @@
 import axios from 'axios'
 import { formatDiyanetDay, getDateStr, normalizeTurkish } from '@/utils/diyanetFormat'
+import { DIYANET_ATTEMPT_TIMEOUT_MS } from '@/utils/fetchResilience'
 
 const API_BASE = 'https://ezanvakti.emushaf.net'
 const CITIES_CACHE_KEY = 'diyanet_cache_cities'
-const REQUEST_TIMEOUT_MS = 12000
+const REQUEST_TIMEOUT_MS = DIYANET_ATTEMPT_TIMEOUT_MS
 
 const client = axios.create({
   timeout: REQUEST_TIMEOUT_MS

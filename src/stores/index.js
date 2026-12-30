@@ -2,8 +2,19 @@ import { defineStore } from 'pinia'
 import axios from '@/plugins/axios'
 import { getDiyanetPrayerTimes } from '@/services/diyanetService'
 import { getAladhanPrayerTimes } from '@/services/aladhanService'
-import { canShowCountdown, chooseTimesSource, hasUsablePrayerPayload } from '@/utils/prayerPayload'
+import { canShowCountdown, hasUsablePrayerPayload } from '@/utils/prayerPayload'
 import { getPreviewDemoMode } from '@/utils/previewDemo'
+import {
+  DIYANET_MAX_ATTEMPTS,
+  DIYANET_RETRY_BACKOFF_MS,
+  formatRetryStatusMessage,
+  isBrowserOffline,
+  isCurrentFetchGeneration,
+  nextFetchGeneration,
+  shouldOfferAladhanFallback,
+  shouldShowRetryStatus,
+  sleep
+} from '@/utils/fetchResilience'
 
 function applyResult(store, result, source) {
   store.prayerTimes = result.today
@@ -12,6 +23,8 @@ function applyResult(store, result, source) {
   store.hijriDate = result.today?.data?.date?.hijri || null
   store.dataSource = source
   store.fetchError = false
+  store.isOffline = false
+  store.retryAttempt = 0
 }
 
 function clearTimes(store) {
@@ -26,6 +39,72 @@ function isUsablePair(result) {
   return !!result && hasUsablePrayerPayload(result.today) && hasUsablePrayerPayload(result.tomorrow)
 }
 
+function markFetchFailed(store, { offline = false } = {}) {
+  clearTimes(store)
+  store.fetchError = true
+  store.isOffline = offline
+  store.retryAttempt = 0
+  store.dataSource = null
+}
+
+async function loadDiyanetWithRetries(store, generation) {
+  let loaded = false
+
+  for (let attempt = 1; attempt <= DIYANET_MAX_ATTEMPTS; attempt += 1) {
+    if (!isCurrentFetchGeneration(store.fetchGeneration, generation)) {
+      break
+    }
+
+    store.retryAttempt = attempt
+
+    try {
+      const diyanetResult = await getDiyanetPrayerTimes(store.selectedCity)
+
+      if (!isCurrentFetchGeneration(store.fetchGeneration, generation)) {
+        break
+      }
+
+      if (isUsablePair(diyanetResult)) {
+        applyResult(store, diyanetResult, 'diyanet')
+        loaded = true
+        break
+      }
+    } catch (error) {
+      console.error(`Diyanet fetch attempt ${attempt} failed:`, error)
+    }
+
+    if (attempt < DIYANET_MAX_ATTEMPTS) {
+      await sleep(DIYANET_RETRY_BACKOFF_MS)
+
+      if (!isCurrentFetchGeneration(store.fetchGeneration, generation)) {
+        break
+      }
+    }
+  }
+
+  return loaded
+}
+
+async function loadAladhan(store, generation) {
+  let loaded = false
+
+  try {
+    const aladhanResult = await getAladhanPrayerTimes(store.selectedCity)
+
+    if (
+      isCurrentFetchGeneration(store.fetchGeneration, generation) &&
+      isUsablePair(aladhanResult)
+    ) {
+      applyResult(store, aladhanResult, 'aladhan')
+      loaded = true
+    }
+  } catch (error) {
+    console.error('Aladhan fallback failed:', error)
+  }
+
+  return loaded
+}
+
 export const useStore = defineStore('index', {
   state: () => ({
     selectedCity: localStorage.getItem('selectedCity') || 'Ankara',
@@ -34,8 +113,11 @@ export const useStore = defineStore('index', {
     monthlyTimes: [],
     isLoading: false,
     fetchError: false,
+    isOffline: false,
+    retryAttempt: 0,
     dataSource: null,
-    hijriDate: null
+    hijriDate: null,
+    fetchGeneration: 0
   }),
 
   getters: {
@@ -44,6 +126,18 @@ export const useStore = defineStore('index', {
     },
     isFallbackSource(state) {
       return state.dataSource === 'aladhan'
+    },
+    canOfferFallback(state) {
+      return shouldOfferAladhanFallback(state.isOffline)
+    },
+    loadingStatusMessage(state) {
+      let message = 'Vakitler yükleniyor...'
+
+      if (shouldShowRetryStatus(state.retryAttempt)) {
+        message = formatRetryStatusMessage(state.retryAttempt)
+      }
+
+      return message
     }
   },
 
@@ -91,63 +185,117 @@ export const useStore = defineStore('index', {
     },
 
     async fetchAllTimes() {
+      const generation = nextFetchGeneration(this.fetchGeneration)
+      this.fetchGeneration = generation
       this.isLoading = true
       this.fetchError = false
+      this.isOffline = false
+      this.retryAttempt = 0
 
       const demoMode = getPreviewDemoMode()
-      let diyanetResult = null
-      let aladhanResult = null
       let lastError = null
+      let result = null
 
       try {
-        if (demoMode !== 'error' && demoMode !== 'fallback') {
-          try {
-            diyanetResult = await getDiyanetPrayerTimes(this.selectedCity)
-          } catch (error) {
-            lastError = error
-            console.error('Diyanet fetch failed, trying Aladhan fallback:', error)
+        if (demoMode === 'offline' || isBrowserOffline()) {
+          if (isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+            markFetchFailed(this, { offline: true })
           }
-        }
-
-        const diyanetOk = isUsablePair(diyanetResult)
-
-        if (!diyanetOk && demoMode !== 'error') {
-          try {
-            aladhanResult = await getAladhanPrayerTimes(this.selectedCity)
-          } catch (error) {
-            lastError = error
-            console.error('Aladhan fallback failed:', error)
+          lastError = new Error('Offline')
+        } else if (demoMode === 'retrying') {
+          this.retryAttempt = 2
+        } else if (demoMode === 'fallback') {
+          const loaded = await loadAladhan(this, generation)
+          if (!loaded && isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+            markFetchFailed(this)
+            lastError = new Error('Aladhan fallback unavailable')
           }
-        }
-
-        const aladhanOk = isUsablePair(aladhanResult)
-        const source = chooseTimesSource(diyanetOk, aladhanOk)
-
-        if (source === 'diyanet') {
-          applyResult(this, diyanetResult, source)
-        } else if (source === 'aladhan') {
-          applyResult(this, aladhanResult, source)
+        } else if (demoMode === 'error') {
+          if (isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+            markFetchFailed(this)
+          }
+          lastError = new Error('Demo error')
         } else {
-          clearTimes(this)
-          this.fetchError = true
-          throw lastError || new Error('Prayer times unavailable')
+          const loaded = await loadDiyanetWithRetries(this, generation)
+          if (!loaded && isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+            markFetchFailed(this)
+            lastError = new Error('Diyanet unavailable')
+          }
         }
 
-        return {
-          prayerTimes: this.prayerTimes,
-          nextDayTimes: this.nextDayTimes,
-          dataSource: this.dataSource
+        if (!isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+          result = null
+        } else if (demoMode === 'retrying') {
+          result = null
+        } else if (!this.hasCountdownData) {
+          throw lastError || new Error('Prayer times unavailable')
+        } else {
+          result = {
+            prayerTimes: this.prayerTimes,
+            nextDayTimes: this.nextDayTimes,
+            dataSource: this.dataSource
+          }
         }
       } catch (error) {
-        if (!this.fetchError) {
-          clearTimes(this)
-          this.fetchError = true
+        if (isCurrentFetchGeneration(this.fetchGeneration, generation) && !this.fetchError) {
+          markFetchFailed(this)
         }
         console.error('Error fetching all times:', error)
         throw error
       } finally {
-        this.isLoading = false
+        if (isCurrentFetchGeneration(this.fetchGeneration, generation) && demoMode !== 'retrying') {
+          this.isLoading = false
+        }
       }
+
+      return result
+    },
+
+    async fetchFallbackTimes() {
+      const generation = nextFetchGeneration(this.fetchGeneration)
+      this.fetchGeneration = generation
+      this.isLoading = true
+      this.fetchError = false
+      this.isOffline = false
+      this.retryAttempt = 0
+
+      let result = null
+
+      try {
+        if (isBrowserOffline()) {
+          if (isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+            markFetchFailed(this, { offline: true })
+          }
+          throw new Error('Offline')
+        }
+
+        const loaded = await loadAladhan(this, generation)
+
+        if (!isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+          result = null
+        } else if (!loaded || !this.hasCountdownData) {
+          markFetchFailed(this)
+          throw new Error('Aladhan fallback unavailable')
+        } else {
+          result = {
+            prayerTimes: this.prayerTimes,
+            nextDayTimes: this.nextDayTimes,
+            dataSource: this.dataSource
+          }
+        }
+      } catch (error) {
+        if (isCurrentFetchGeneration(this.fetchGeneration, generation) && !this.fetchError) {
+          markFetchFailed(this)
+        }
+        console.error('Error fetching fallback times:', error)
+        throw error
+      } finally {
+        if (isCurrentFetchGeneration(this.fetchGeneration, generation)) {
+          this.isLoading = false
+        }
+      }
+
+      return result
     }
   }
 })
