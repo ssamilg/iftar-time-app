@@ -1,6 +1,6 @@
 # Roadmap (toward Ramadan 2027)
 
-Ramadan 2027 is expected around **mid-February 2027**. Prioritize reliability and discoverability before visual polish.
+Ramadan 2027 is expected to start around **8 February 2027**. Prioritize reliability and discoverability before visual polish.
 
 | Order | Spec | Why this order |
 |------:|------|----------------|

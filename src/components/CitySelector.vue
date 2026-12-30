@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import CitySelectModal from './CitySelectModal.vue'
+import { useStore } from '@/stores'
 
 defineProps({
   currentFont: {
@@ -10,18 +11,19 @@ defineProps({
 })
 
 const emit = defineEmits(['start'])
+const store = useStore()
 
 const city = ref(localStorage.getItem('selectedCity') || 'Ankara')
 const showModal = ref(false)
 
 const startCountdown = () => {
-  localStorage.setItem('selectedCity', city.value)
+  store.setSelectedCity(city.value)
   emit('start', city.value)
 }
 
 const handleCitySelect = (selectedCity) => {
   city.value = selectedCity
-  localStorage.setItem('selectedCity', selectedCity)
+  store.setSelectedCity(selectedCity)
 }
 </script>
 
