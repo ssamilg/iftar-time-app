@@ -1,7 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue';
-import CitySelectModal from '@/components/CitySelectModal.vue';
-import { useStore } from '@/stores';
+import { ref } from 'vue'
+import CitySelectModal from '@/components/CitySelectModal.vue'
+import { useStore } from '@/stores'
 
 const props = defineProps({
   currentCity: {
@@ -36,19 +36,19 @@ const props = defineProps({
     type: Array,
     required: true
   }
-});
+})
 
-const store = useStore();
-const emit = defineEmits(['close', 'updateSettings', 'refresh']);
+const store = useStore()
+const emit = defineEmits(['close', 'updateSettings', 'refresh'])
 
-const selectedCity = ref(props.currentCity);
-const selectedTheme = ref(props.currentTheme);
-const showDateToggle = ref(props.showDate);
-const showHijriDateToggle = ref(props.showHijriDate);
-const showSecondsToggle = ref(props.showSeconds);
-const showPrayerTimesToggle = ref(props.showPrayerTimes);
-const showPatternToggle = ref(props.showPattern);
-const showCitySelector = ref(false);
+const selectedCity = ref(props.currentCity)
+const selectedTheme = ref(props.currentTheme)
+const showDateToggle = ref(props.showDate)
+const showHijriDateToggle = ref(props.showHijriDate)
+const showSecondsToggle = ref(props.showSeconds)
+const showPrayerTimesToggle = ref(props.showPrayerTimes)
+const showPatternToggle = ref(props.showPattern)
+const showCitySelector = ref(false)
 
 const handleSave = () => {
   const settings = {
@@ -56,49 +56,62 @@ const handleSave = () => {
     showHijriDate: showHijriDateToggle.value,
     showSeconds: showSecondsToggle.value,
     showPrayerTimes: showPrayerTimesToggle.value,
-    showPattern: showPatternToggle.value,
-  };
-
-  if (selectedCity.value !== props.currentCity) {
-    store.setSelectedCity(selectedCity.value);
-    emit('refresh');
+    showPattern: showPatternToggle.value
   }
 
-  emit('updateSettings', settings);
-  emit('close');
-};
+  if (selectedCity.value !== props.currentCity) {
+    store.setSelectedCity(selectedCity.value)
+    emit('refresh')
+  }
+
+  emit('updateSettings', settings)
+  emit('close')
+}
 
 const handleClose = () => {
-  emit('close');
-};
+  emit('close')
+}
 
 const handleCitySelect = (city) => {
-  selectedCity.value = city;
-  store.setSelectedCity(selectedCity.value);
-  emit('refresh');
-  emit('close');
-};
+  selectedCity.value = city
+  store.setSelectedCity(selectedCity.value)
+  emit('refresh')
+  emit('close')
+}
 
 const handleThemeChange = (theme) => {
-  selectedTheme.value = theme;
-  emit('updateSettings', { theme });
-  emit('close');
-};
+  selectedTheme.value = theme
+  emit('updateSettings', { theme })
+  emit('close')
+}
 </script>
 
 <template>
-  <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50">
-    <div class="bg-base-100 p-4 rounded-lg shadow-xl w-full max-w-lg mx-4 max-h-[90dvh] overflow-y-auto">
+  <div
+    class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50"
+  >
+    <div
+      class="bg-base-100 p-4 rounded-lg shadow-xl w-full max-w-lg mx-4 max-h-[90dvh] overflow-y-auto"
+    >
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-xl font-semibold">Ayarlar</h2>
         <div class="flex justify-end gap-2">
-          <button class="btn btn-primary btn-sm" @click="handleSave">
-            Kaydet
-          </button>
+          <button class="btn btn-primary btn-sm" @click="handleSave">Kaydet</button>
 
           <button class="btn btn-circle btn-ghost btn-sm" @click="handleClose">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -176,10 +189,7 @@ const handleThemeChange = (theme) => {
               :class="{ 'theme-card--active': selectedTheme === theme.value }"
               @click="handleThemeChange(theme.value)"
             >
-              <span
-                class="text-primary font-bold leading-none"
-                :style="{ fontFamily: theme.font }"
-              >
+              <span class="text-primary font-bold leading-none" :style="{ fontFamily: theme.font }">
                 {{ theme.label }}
               </span>
             </button>
@@ -187,10 +197,10 @@ const handleThemeChange = (theme) => {
         </div>
 
         <div class="div">
-           <!-- API Disclaimer -->
-           <div class="card bg-base-200">
-             <div class="card-body p-3">
-               <!-- <p class="text-xs opacity-70">
+          <!-- API Disclaimer -->
+          <div class="card bg-base-200">
+            <div class="card-body p-3">
+              <!-- <p class="text-xs opacity-70">
                  Namaz vakitleri
                  <a
                   href="https://aladhan.com/prayer-times-api"
@@ -202,41 +212,41 @@ const handleThemeChange = (theme) => {
                  </a> tarafından sağlanmaktadır. Vakitler resmi kaynaklardan farklılık gösterebilir.
                </p> -->
 
-               <p class="text-xs opacity-70">
-                 Namaz vakitleri
-                 <a
+              <p class="text-xs opacity-70">
+                Namaz vakitleri
+                <a
                   href="https://ezanvakti.emushaf.net/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="link link-primary"
-                 >
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                >
                   Diyanet İşleri Başkanlığı
-                 </a> tarafından sağlanmaktadır.
-               </p>
-             </div>
-           </div>
+                </a>
+                tarafından sağlanmaktadır.
+              </p>
+            </div>
+          </div>
 
-           <!-- GitHub Link -->
-           <div class="card bg-base-200 mt-2">
-             <div class="card-body p-3">
-               <p class="text-xs opacity-70">
-                 Bu proje açık kaynaklıdır. Kaynak kodlarına
-                 <a
-                   href="https://github.com/ssamilg/iftar-time-app"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="link link-primary"
-                 >
-                   GitHub
-                 </a> üzerinden ulaşabilirsiniz.
-               </p>
-             </div>
-           </div>
+          <!-- GitHub Link -->
+          <div class="card bg-base-200 mt-2">
+            <div class="card-body p-3">
+              <p class="text-xs opacity-70">
+                Bu proje açık kaynaklıdır. Kaynak kodlarına
+                <a
+                  href="https://github.com/ssamilg/iftar-time-app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                >
+                  GitHub
+                </a>
+                üzerinden ulaşabilirsiniz.
+              </p>
+            </div>
+          </div>
 
-           <div class="flex justify-between items-center mt-4">
-            <p class="text-xs opacity-70">
-              v1.2.0
-            </p>
+          <div class="flex justify-between items-center mt-4">
+            <p class="text-xs opacity-70">v1.2.0</p>
             <p class="text-xs">
               <a
                 href="https://ssamilg.dev"
@@ -248,8 +258,8 @@ const handleThemeChange = (theme) => {
               </a>
               tarafından hazırlanmıştır. Muhabbetle 🌹
             </p>
-           </div>
-         </div>
+          </div>
+        </div>
       </div>
     </div>
 

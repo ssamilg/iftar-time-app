@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed } from 'vue'
 
 const props = defineProps({
   theme: {
@@ -10,22 +10,35 @@ const props = defineProps({
     type: Boolean,
     required: true
   }
-});
+})
 
 const isVisible = computed(() => {
-  return ['islamic', 'sufi', 'ottoman', 'seljuk', 'dark', 'light', 'dune', 'andalus', 'ssg'].includes(props.theme);
-});
+  return [
+    'islamic',
+    'sufi',
+    'ottoman',
+    'seljuk',
+    'dark',
+    'light',
+    'dune',
+    'andalus',
+    'ssg'
+  ].includes(props.theme)
+})
 </script>
 
 <template>
-  <div v-if="isVisible" class="fixed inset-0 pointer-events-none overflow-hidden transition-colors duration-500">
+  <div
+    v-if="isVisible"
+    class="fixed inset-0 pointer-events-none overflow-hidden transition-colors duration-500"
+  >
     <transition name="theme-transition" mode="out-in">
       <!-- Islamic Theme Patterns -->
       <div v-if="theme === 'islamic'" class="islamic-patterns" key="islamic">
         <div class="main-content">
           <div class="pattern-container">
             <div class="rub-el-hizb-grid"></div>
-            <img v-if="showPattern" src="@/assets/images/istif_hat.svg" class="hat-calligraphy">
+            <img v-if="showPattern" src="@/assets/images/istif_hat.svg" class="hat-calligraphy" />
           </div>
         </div>
       </div>
@@ -36,7 +49,7 @@ const isVisible = computed(() => {
           <!-- Center Calligraphy -->
           <div class="center-calligraphy">
             <!-- <img src="@/assets/images/cifte_vav.svg" class="hat-calligraphy"> -->
-            <img v-if="showPattern" src="@/assets/images/vav-elif.png" class="hat-calligraphy">
+            <img v-if="showPattern" src="@/assets/images/vav-elif.png" class="hat-calligraphy" />
           </div>
 
           <!-- Decorative Border -->
@@ -49,7 +62,7 @@ const isVisible = computed(() => {
         <div class="main-content">
           <div class="pattern-container">
             <div class="tezhip-grid"></div>
-            <img v-if="showPattern" src="@/assets/images/selim_tughra.svg" class="ottoman-tughra">
+            <img v-if="showPattern" src="@/assets/images/selim_tughra.svg" class="ottoman-tughra" />
           </div>
         </div>
       </div>
@@ -59,7 +72,7 @@ const isVisible = computed(() => {
         <div class="main-content">
           <div class="pattern-container">
             <div class="star-grid"></div>
-            <img v-if="showPattern" src="@/assets/images/seljuk_eagle.svg" class="seljuk-eagle">
+            <img v-if="showPattern" src="@/assets/images/seljuk_eagle.svg" class="seljuk-eagle" />
           </div>
         </div>
       </div>
@@ -90,7 +103,7 @@ const isVisible = computed(() => {
           <div class="pattern-container">
             <div class="sebka-lattice"></div>
             <div class="arch-pattern"></div>
-            <img v-if="showPattern" src="@/assets/images/andalus_coa_alt.svg" class="andalus-coa">
+            <img v-if="showPattern" src="@/assets/images/andalus_coa_alt.svg" class="andalus-coa" />
           </div>
         </div>
       </div>
@@ -130,13 +143,7 @@ const isVisible = computed(() => {
     background-size: 60px 60px;
     background-repeat: repeat;
     opacity: 0.15;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 50%,
-      black 60%,
-      transparent
-    );
+    mask-image: linear-gradient(to right, transparent, black 50%, black 60%, transparent);
   }
 
   .hat-calligraphy {
@@ -189,11 +196,7 @@ const isVisible = computed(() => {
       transparent 10px
     );
     opacity: 0.1;
-    mask-image: linear-gradient(
-      to top,
-      black,
-      transparent
-    );
+    mask-image: linear-gradient(to top, black, transparent);
   }
 }
 
@@ -217,13 +220,7 @@ const isVisible = computed(() => {
     background-repeat: repeat;
     opacity: 0.1;
     filter: invert(1) brightness(100);
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 30%,
-      black 70%,
-      transparent
-    );
+    mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
   }
   .ottoman-tughra {
     @apply absolute bottom-32 md:bottom-20 right-1/2 translate-x-1/2 w-80 md:w-[512px] h-auto opacity-30;
@@ -251,15 +248,9 @@ const isVisible = computed(() => {
     background-image: url('@/assets/images/seljuk-star.svg');
     background-size: 80px 80px;
     background-repeat: repeat;
-    opacity: 0.10;
+    opacity: 0.1;
     filter: invert(1) brightness(100);
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 30%,
-      black 70%,
-      transparent
-    );
+    mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
   }
 
   .border-pattern {
@@ -352,22 +343,12 @@ const isVisible = computed(() => {
       transparent 20px
     );
     opacity: 0.1;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 30%,
-      black 70%,
-      transparent
-    );
+    mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
   }
 
   .spice-dust {
     @apply absolute inset-0;
-    background-image: radial-gradient(
-      circle,
-      #C4661F 1px,
-      transparent 1px
-    );
+    background-image: radial-gradient(circle, #c4661f 1px, transparent 1px);
     background-size: 30px 30px;
     opacity: 0.15;
     animation: float 60s infinite linear;
@@ -376,7 +357,6 @@ const isVisible = computed(() => {
   .dune-worm {
     @apply absolute bottom-10 right-1/2 translate-x-1/2  max-w-80 lg:max-w-96 opacity-20;
   }
-
 
   @keyframes float {
     0% {
@@ -416,11 +396,7 @@ const isVisible = computed(() => {
         rgba(224, 192, 151, 0.06) 29px,
         rgba(224, 192, 151, 0.06) 30px
       );
-    mask-image: radial-gradient(
-      ellipse at center,
-      black 20%,
-      transparent 70%
-    );
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
   }
   .arch-pattern {
     @apply absolute inset-0;
@@ -428,11 +404,7 @@ const isVisible = computed(() => {
     background-size: 60px 80px;
     background-repeat: repeat;
     opacity: 0.15;
-    mask-image: radial-gradient(
-      ellipse at center,
-      black 20%,
-      transparent 75%
-    );
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
   }
   .andalus-coa {
     @apply absolute bottom-[50px] right-1/2 translate-x-1/2  max-w-80 h-64 lg:max-w-96 opacity-20;
@@ -460,7 +432,11 @@ const isVisible = computed(() => {
       linear-gradient(90deg, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
       linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
       linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
-    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-size:
+      100px 100px,
+      100px 100px,
+      20px 20px,
+      20px 20px;
     mask-image:
       linear-gradient(to right, transparent, black 20%, black 80%, transparent),
       linear-gradient(to bottom, black 65%, transparent 78%);

@@ -59,9 +59,9 @@ export const hijriMonths = [
     name: 'Dhul Hijjah',
     nameTR: 'Zilhicce'
   }
-];
+]
 
 // Helper function to get month name by ID
 export const getHijriMonthById = (id) => {
-  return hijriMonths.find(month => month.id === id);
-};
+  return hijriMonths.find((month) => month.id === id)
+}

@@ -1,16 +1,17 @@
 <script setup>
-import dayjs from 'dayjs';
-import 'dayjs/locale/tr';
-import { computed, onMounted, reactive, ref } from 'vue';
-import { useStore } from '@/stores';
-import CountdownTimer from '@/components/CountdownTimer.vue';
-import PrayerTimes from '@/components/PrayerTimes.vue';
-import ImsakiyeDrawer from '@/components/ImsakiyeDrawer.vue';
-import SettingsPage from '@/views/SettingsPage.vue';
-import { getHijriMonthById } from '@/constants/hijriMonths';
+import dayjs from 'dayjs'
+import 'dayjs/locale/tr'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useStore } from '@/stores'
+import CountdownTimer from '@/components/CountdownTimer.vue'
+import PrayerTimes from '@/components/PrayerTimes.vue'
+import ImsakiyeDrawer from '@/components/ImsakiyeDrawer.vue'
+import SettingsPage from '@/views/SettingsPage.vue'
+import { getHijriMonthById } from '@/constants/hijriMonths'
+import { applyClockTime, resolveTimerMode } from '@/utils/prayerCountdown'
 
 // Set locale to Turkish
-dayjs.locale('tr');
+dayjs.locale('tr')
 
 const props = defineProps({
   currentTheme: {
@@ -21,25 +22,25 @@ const props = defineProps({
     type: Array,
     required: true
   }
-});
+})
 
-const emit = defineEmits(['back', 'ready', 'updateSettings']);
+const emit = defineEmits(['back', 'ready', 'updateSettings'])
 
-const store = useStore();
-const showSettings = ref(false);
-const showDate = ref(localStorage.getItem('showDate') !== 'false');
-const showHijriDate = ref(localStorage.getItem('showHijriDate') !== 'false');
-const showSeconds = ref(localStorage.getItem('showSeconds') !== 'false');
-const showPrayerTimes = ref(localStorage.getItem('showPrayerTimes') !== 'false');
-const showPattern = ref(localStorage.getItem('showPattern') !== 'false');
-const showDua = ref(false);
-const showImsakiye = ref(false);
+const store = useStore()
+const showSettings = ref(false)
+const showDate = ref(localStorage.getItem('showDate') !== 'false')
+const showHijriDate = ref(localStorage.getItem('showHijriDate') !== 'false')
+const showSeconds = ref(localStorage.getItem('showSeconds') !== 'false')
+const showPrayerTimes = ref(localStorage.getItem('showPrayerTimes') !== 'false')
+const showPattern = ref(localStorage.getItem('showPattern') !== 'false')
+const showDua = ref(false)
+const showImsakiye = ref(false)
 
 const state = reactive({
   times: [],
   isNextSahur: false,
-  nextTimeLabel: '',
-});
+  nextTimeLabel: ''
+})
 
 const timesTRTranslation = {
   Sunrise: 'Güneş',
@@ -47,179 +48,164 @@ const timesTRTranslation = {
   Dhuhr: 'Öğle',
   Asr: 'İkindi',
   Maghrib: 'Akşam',
-  Isha: 'Yatsı',
-};
+  Isha: 'Yatsı'
+}
 
 const displayCity = computed(() => {
-  return props.currentTheme === 'dune' ? 'Arrakis' : store.selectedCity;
-});
+  return props.currentTheme === 'dune' ? 'Arrakis' : store.selectedCity
+})
 
 const iftarTime = computed(() => {
-  return getAdhanTime('Maghrib');
-});
+  return getAdhanTime('Maghrib')
+})
 
 const sahurTime = computed(() => {
-  return getAdhanTime('Fajr');
-});
+  return getAdhanTime('Fajr')
+})
 
 const targetTime = computed(() => {
-  const mode = checkTimerMode();
+  const mode = checkTimerMode()
   if (mode === 'sahur') {
-    const sahur = sahurTime.value;
+    const sahur = sahurTime.value
     if (state.isNextSahur) {
-      sahur.setDate(sahur.getDate() + 1);
+      sahur.setDate(sahur.getDate() + 1)
     }
-    return sahur;
+    return sahur
   }
-  return iftarTime.value;
-});
+  return iftarTime.value
+})
 
 const timerMode = computed(() => {
-  return checkTimerMode();
-});
+  return checkTimerMode()
+})
 
 const fetchData = async () => {
   try {
-    await store.fetchAllTimes();
-    setAdhanTimeList();
-    showDua.value = false;
-    emit('ready');
+    await store.fetchAllTimes()
+    setAdhanTimeList()
+    showDua.value = false
+    emit('ready')
   } catch (error) {
-    console.error('Error fetching prayer times:', error);
+    console.error('Error fetching prayer times:', error)
   }
-};
+}
 
 const setAdhanTimeList = () => {
-  if (!store.prayerTimes) return;
+  if (!store.prayerTimes) return
 
-  const { timings } = store.prayerTimes.data;
+  const { timings } = store.prayerTimes.data
 
-  const adhanTimeList = [
-    'Fajr',
-    'Dhuhr',
-    'Asr',
-    'Maghrib',
-    'Isha',
-    'Sunrise',
-  ];
+  const adhanTimeList = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Sunrise']
 
   const timeIcons = {
-    'Fajr': 'bi-moon-stars-fill',
-    'Dhuhr': 'bi-sun-fill',
-    'Asr': 'bi-sunset-fill',
-    'Maghrib': 'bi-moon-fill',
-    'Isha': 'bi-stars',
-    'Sunrise': 'bi-sunrise-fill',
-  };
+    Fajr: 'bi-moon-stars-fill',
+    Dhuhr: 'bi-sun-fill',
+    Asr: 'bi-sunset-fill',
+    Maghrib: 'bi-moon-fill',
+    Isha: 'bi-stars',
+    Sunrise: 'bi-sunrise-fill'
+  }
 
   state.times = adhanTimeList
     .sort((a, b) => {
-      return timings[a] > timings[b] ? 1 : -1;
+      return timings[a] > timings[b] ? 1 : -1
     })
     .map((name) => {
-    return {
-      name: timesTRTranslation[name],
-      time: timings[name],
-      icon: timeIcons[name],
-    };
-  });
-};
+      return {
+        name: timesTRTranslation[name],
+        time: timings[name],
+        icon: timeIcons[name]
+      }
+    })
+}
 
 const getAdhanTime = (name) => {
-  let adhanTime = new Date();
+  let adhanTime = new Date()
 
   if (store.prayerTimes && store.nextDayTimes) {
-    const { timings } = state.isNextSahur ? store.nextDayTimes.data : store.prayerTimes.data;
-    const time = timings[name];
-    const [hour, minute] = time.split(':');
-
-    const now = new Date();
-    adhanTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute);
+    const { timings } = state.isNextSahur ? store.nextDayTimes.data : store.prayerTimes.data
+    const time = timings[name]
+    const now = new Date()
+    adhanTime = applyClockTime(now, time)
   }
 
-  return adhanTime;
-};
+  return adhanTime
+}
 
 const checkTimerMode = () => {
-  let timerMode = 'iftar';
+  const resolved = resolveTimerMode(new Date(), sahurTime.value, iftarTime.value)
 
-  const now = new Date();
-  const iftar = iftarTime.value;
-  const sahur = sahurTime.value;
-
-  if (sahur > now) {
-    timerMode = 'sahur';
-  } else if (now > sahur && now < iftar) {
-    timerMode = 'iftar';
-  } else if (now > iftar && now > sahur) {
-    state.isNextSahur = true;
-    timerMode = 'sahur';
+  if (resolved.isNextSahur) {
+    state.isNextSahur = true
   }
 
-  return timerMode;
-};
+  return resolved.mode
+}
 
 const formattedDate = computed(() => {
-  return dayjs().format('DD MMMM YYYY');
-});
+  return dayjs().format('DD MMMM YYYY')
+})
 
 const formattedHijriDate = computed(() => {
-  let hijriDate = null;
+  let hijriDate = null
 
   if (store.hijriDate) {
-    const { day, year, month } = store.hijriDate;
-    const monthName = getHijriMonthById(month.number).nameTR;
+    const { day, year, month } = store.hijriDate
+    const monthName = getHijriMonthById(month.number).nameTR
 
-    hijriDate = `${day} ${monthName} ${year}`;
+    hijriDate = `${day} ${monthName} ${year}`
   }
 
-  return hijriDate;
-});
+  return hijriDate
+})
 
 const handleSettingsClick = () => {
-  showSettings.value = true;
-};
+  showSettings.value = true
+}
 
 const handleSettingsClose = () => {
-  showSettings.value = false;
-};
+  showSettings.value = false
+}
 
 const handleSettingsUpdate = (settings) => {
   if (settings.showDate !== undefined) {
-    localStorage.setItem('showDate', settings.showDate);
-    showDate.value = settings.showDate;
+    localStorage.setItem('showDate', settings.showDate)
+    showDate.value = settings.showDate
   }
   if (settings.showHijriDate !== undefined) {
-    localStorage.setItem('showHijriDate', settings.showHijriDate);
-    showHijriDate.value = settings.showHijriDate;
+    localStorage.setItem('showHijriDate', settings.showHijriDate)
+    showHijriDate.value = settings.showHijriDate
   }
   if (settings.showSeconds !== undefined) {
-    localStorage.setItem('showSeconds', settings.showSeconds);
-    showSeconds.value = settings.showSeconds;
+    localStorage.setItem('showSeconds', settings.showSeconds)
+    showSeconds.value = settings.showSeconds
   }
   if (settings.showPrayerTimes !== undefined) {
-    localStorage.setItem('showPrayerTimes', settings.showPrayerTimes);
-    showPrayerTimes.value = settings.showPrayerTimes;
+    localStorage.setItem('showPrayerTimes', settings.showPrayerTimes)
+    showPrayerTimes.value = settings.showPrayerTimes
   }
   if (settings.showPattern !== undefined) {
-    localStorage.setItem('showPattern', settings.showPattern);
-    showPattern.value = settings.showPattern;
+    localStorage.setItem('showPattern', settings.showPattern)
+    showPattern.value = settings.showPattern
   }
-  emit('updateSettings', settings);
-};
+  emit('updateSettings', settings)
+}
 
 const handleDuaVisibility = (isVisible) => {
-  showDua.value = isVisible;
-};
+  showDua.value = isVisible
+}
 
 onMounted(() => {
-  fetchData();
-});
+  fetchData()
+})
 </script>
 
 <template>
   <div class="flex flex-col h-full">
-    <div v-if="store.isLoading" class="flex flex-col items-center justify-center w-full h-full animate-fade-in gap-6 py-8">
+    <div
+      v-if="store.isLoading"
+      class="flex flex-col items-center justify-center w-full h-full animate-fade-in gap-6 py-8"
+    >
       <div class="loading-cycle">
         <i class="bi bi-sun-fill cycle-icon sun"></i>
         <i class="bi bi-moon-fill cycle-icon moon"></i>
@@ -240,11 +226,17 @@ onMounted(() => {
                     {{ displayCity }}
                   </div>
 
-                  <button class="btn btn-circle btn-primary btn-ghost btn-sm" @click="showImsakiye = true">
+                  <button
+                    class="btn btn-circle btn-primary btn-ghost btn-sm"
+                    @click="showImsakiye = true"
+                  >
                     <i class="bi bi-calendar3"></i>
                   </button>
 
-                  <button class="btn btn-circle btn-primary btn-ghost btn-sm" @click="handleSettingsClick">
+                  <button
+                    class="btn btn-circle btn-primary btn-ghost btn-sm"
+                    @click="handleSettingsClick"
+                  >
                     <i class="bi bi-gear"></i>
                   </button>
                 </div>
@@ -285,9 +277,9 @@ onMounted(() => {
               <div class="dua-text">
                 <p>Allah'ım!</p>
                 <p>
-                  Senin rızan için oruç tuttum, sana inandım ve sana güvendim.
-                  Senin rızkınla orucumu açtım ve Ramazan ayının yarınki orucuna da niyet ettim.
-                  Benim geçmiş ve gelecek günahlarımı bağışla!
+                  Senin rızan için oruç tuttum, sana inandım ve sana güvendim. Senin rızkınla
+                  orucumu açtım ve Ramazan ayının yarınki orucuna da niyet ettim. Benim geçmiş ve
+                  gelecek günahlarımı bağışla!
                 </p>
                 <p>Amin</p>
               </div>
@@ -297,8 +289,7 @@ onMounted(() => {
         </div>
 
         <div
-          class="flex justify-center pb-2 cursor-pointer opacity-40
-            hover:opacity-70 transition-opacity"
+          class="flex justify-center pb-2 cursor-pointer opacity-40 hover:opacity-70 transition-opacity"
           @click="showImsakiye = true"
         >
           <i class="bi bi-chevron-double-up text-xl animate-bounce-slow"></i>
@@ -345,7 +336,9 @@ onMounted(() => {
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -391,11 +384,13 @@ onMounted(() => {
 }
 
 @keyframes fadeInOut {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0;
     transform: scale(0.8);
   }
-  5%, 28% {
+  5%,
+  28% {
     opacity: 1;
     transform: scale(1);
   }
@@ -427,7 +422,8 @@ onMounted(() => {
 }
 
 @keyframes bounceSlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {

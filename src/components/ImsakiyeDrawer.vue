@@ -1,6 +1,6 @@
 <script setup>
-import { ref, watch, nextTick, computed, onBeforeUnmount } from 'vue';
-import { getHijriMonthById } from '@/constants/hijriMonths';
+import { ref, watch, nextTick, computed, onBeforeUnmount } from 'vue'
+import { getHijriMonthById } from '@/constants/hijriMonths'
 
 const props = defineProps({
   show: {
@@ -11,152 +11,155 @@ const props = defineProps({
     type: Array,
     required: true
   }
-});
+})
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close'])
 
-const todayCardRef = ref(null);
-const drawerContentRef = ref(null);
-const dragOffset = ref(0);
-const isDragging = ref(false);
-const isSnapping = ref(false);
-const dragStartY = ref(0);
-const scrollableRef = ref(null);
+const todayCardRef = ref(null)
+const drawerContentRef = ref(null)
+const dragOffset = ref(0)
+const isDragging = ref(false)
+const isSnapping = ref(false)
+const dragStartY = ref(0)
+const scrollableRef = ref(null)
 
-const CLOSE_THRESHOLD = 120;
+const CLOSE_THRESHOLD = 120
 
 const getClientY = (e) => {
-  return e.touches ? e.touches[0].clientY : e.clientY;
-};
+  return e.touches ? e.touches[0].clientY : e.clientY
+}
 
 const onDragStart = (e) => {
-  dragStartY.value = getClientY(e);
-  isDragging.value = true;
-  dragOffset.value = 0;
-};
+  dragStartY.value = getClientY(e)
+  isDragging.value = true
+  dragOffset.value = 0
+}
 
 const onHandleDragStart = (e) => {
-  e.preventDefault();
-  onDragStart(e);
-  document.addEventListener('mousemove', onDragMove);
-  document.addEventListener('mouseup', onDragEnd);
-};
+  e.preventDefault()
+  onDragStart(e)
+  document.addEventListener('mousemove', onDragMove)
+  document.addEventListener('mouseup', onDragEnd)
+}
 
 const isScrolledToTop = () => {
-  if (!scrollableRef.value) return true;
-  return scrollableRef.value.scrollTop <= 0;
-};
+  if (!scrollableRef.value) return true
+  return scrollableRef.value.scrollTop <= 0
+}
 
 const onContentTouchStart = (e) => {
   if (isScrolledToTop()) {
-    dragStartY.value = getClientY(e);
-    isDragging.value = false;
-    dragOffset.value = 0;
+    dragStartY.value = getClientY(e)
+    isDragging.value = false
+    dragOffset.value = 0
   }
-};
+}
 
 const onDragMove = (e) => {
-  if (!dragStartY.value && !isDragging.value) return;
+  if (!dragStartY.value && !isDragging.value) return
 
-  const currentY = getClientY(e);
-  const delta = currentY - dragStartY.value;
+  const currentY = getClientY(e)
+  const delta = currentY - dragStartY.value
 
   if (!isDragging.value && delta > 5 && isScrolledToTop()) {
-    isDragging.value = true;
+    isDragging.value = true
   }
 
   if (isDragging.value) {
-    dragOffset.value = Math.max(0, delta);
-    if (e.cancelable) e.preventDefault();
+    dragOffset.value = Math.max(0, delta)
+    if (e.cancelable) e.preventDefault()
   }
-};
+}
 
 const onDragEnd = () => {
-  document.removeEventListener('mousemove', onDragMove);
-  document.removeEventListener('mouseup', onDragEnd);
+  document.removeEventListener('mousemove', onDragMove)
+  document.removeEventListener('mouseup', onDragEnd)
 
-  if (!isDragging.value) return;
+  if (!isDragging.value) return
 
-  isSnapping.value = true;
-  isDragging.value = false;
+  isSnapping.value = true
+  isDragging.value = false
 
   if (dragOffset.value > CLOSE_THRESHOLD) {
-    dragOffset.value = window.innerHeight;
+    dragOffset.value = window.innerHeight
     setTimeout(() => {
-      emit('close');
-      dragOffset.value = 0;
-      isSnapping.value = false;
-    }, 300);
-    return;
+      emit('close')
+      dragOffset.value = 0
+      isSnapping.value = false
+    }, 300)
+    return
   }
 
-  dragOffset.value = 0;
+  dragOffset.value = 0
   setTimeout(() => {
-    isSnapping.value = false;
-  }, 300);
-};
+    isSnapping.value = false
+  }, 300)
+}
 
 onBeforeUnmount(() => {
-  document.removeEventListener('mousemove', onDragMove);
-  document.removeEventListener('mouseup', onDragEnd);
-});
+  document.removeEventListener('mousemove', onDragMove)
+  document.removeEventListener('mouseup', onDragEnd)
+})
 
 const todayStr = computed(() => {
-  const d = new Date();
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  return `${dd}.${mm}.${d.getFullYear()}`;
-});
+  const d = new Date()
+  const dd = String(d.getDate()).padStart(2, '0')
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  return `${dd}.${mm}.${d.getFullYear()}`
+})
 
 const getDayStatus = (dateStr) => {
-  const [dd, mm, yyyy] = dateStr.split('.');
-  const dayDate = new Date(yyyy, mm - 1, dd);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [dd, mm, yyyy] = dateStr.split('.')
+  const dayDate = new Date(yyyy, mm - 1, dd)
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
-  if (dayDate.getTime() === today.getTime()) return 'today';
-  if (dayDate < today) return 'past';
-  return 'future';
-};
+  if (dayDate.getTime() === today.getTime()) return 'today'
+  if (dayDate < today) return 'past'
+  return 'future'
+}
 
 const formatGregorianDate = (dateStr) => {
-  const [dd, mm, yyyy] = dateStr.split('.');
-  const date = new Date(yyyy, mm - 1, dd);
+  const [dd, mm, yyyy] = dateStr.split('.')
+  const date = new Date(yyyy, mm - 1, dd)
   return date.toLocaleDateString('tr-TR', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
-  });
-};
+    year: 'numeric'
+  })
+}
 
 const formatDayName = (dateStr) => {
-  const [dd, mm, yyyy] = dateStr.split('.');
-  const date = new Date(yyyy, mm - 1, dd);
-  return date.toLocaleDateString('tr-TR', { weekday: 'long' });
-};
+  const [dd, mm, yyyy] = dateStr.split('.')
+  const date = new Date(yyyy, mm - 1, dd)
+  return date.toLocaleDateString('tr-TR', { weekday: 'long' })
+}
 
 const formatHijriDate = (hijriStr) => {
-  if (!hijriStr) return '';
-  const [dd, mm, yyyy] = hijriStr.split('.');
-  const month = getHijriMonthById(parseInt(mm, 10));
-  const monthName = month ? month.nameTR : mm;
-  return `${parseInt(dd, 10)} ${monthName} ${yyyy}`;
-};
+  if (!hijriStr) return ''
+  const [dd, mm, yyyy] = hijriStr.split('.')
+  const month = getHijriMonthById(parseInt(mm, 10))
+  const monthName = month ? month.nameTR : mm
+  return `${parseInt(dd, 10)} ${monthName} ${yyyy}`
+}
 
-watch(() => props.show, (visible) => {
-  if (visible) {
-    nextTick(() => {
-      setTimeout(() => {
-        if (todayCardRef.value) {
-          todayCardRef.value.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
-        }
-      }, 300);
-    });
+watch(
+  () => props.show,
+  (visible) => {
+    if (visible) {
+      nextTick(() => {
+        setTimeout(() => {
+          if (todayCardRef.value) {
+            todayCardRef.value.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            })
+          }
+        }, 300)
+      })
+    }
   }
-});
+)
 </script>
 
 <template>
@@ -197,11 +200,15 @@ watch(() => props.show, (visible) => {
           <div
             v-for="day in monthlyTimes"
             :key="day.MiladiTarihKisa"
-            :ref="el => { if (day.MiladiTarihKisa === todayStr) todayCardRef = el }"
+            :ref="
+              (el) => {
+                if (day.MiladiTarihKisa === todayStr) todayCardRef = el
+              }
+            "
             class="imsakiye-card"
             :class="{
               'imsakiye-card--today': getDayStatus(day.MiladiTarihKisa) === 'today',
-              'imsakiye-card--past': getDayStatus(day.MiladiTarihKisa) === 'past',
+              'imsakiye-card--past': getDayStatus(day.MiladiTarihKisa) === 'past'
             }"
           >
             <div class="flex justify-between items-center text-sm opacity-75">
@@ -224,8 +231,7 @@ watch(() => props.show, (visible) => {
             </div>
 
             <div
-              class="flex justify-between text-xs opacity-50
-                border-t border-primary/10 mt-2 pt-2"
+              class="flex justify-between text-xs opacity-50 border-t border-primary/10 mt-2 pt-2"
             >
               <span class="flex items-center gap-1">
                 <i class="bi bi-sunrise-fill"></i>

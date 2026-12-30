@@ -1,77 +1,62 @@
 <script setup>
-import { defineProps, computed, ref, onMounted, onUnmounted } from 'vue';
+import { defineProps, computed, ref, onMounted, onUnmounted } from 'vue'
+import { getPrayerTimeIndex } from '@/utils/prayerCountdown'
 
 const props = defineProps({
   times: {
     type: Array,
     required: true
   }
-});
+})
 
-const currentTime = ref(new Date());
+const currentTime = ref(new Date())
 
-let timer = null;
+let timer = null
 
 onMounted(() => {
   timer = setInterval(() => {
-    currentTime.value = new Date();
-  }, 60000); // Update every minute
-});
+    currentTime.value = new Date()
+  }, 60000)
+})
 
 onUnmounted(() => {
   if (timer) {
-    clearInterval(timer);
+    clearInterval(timer)
   }
-});
+})
 
 const currentTimeIndex = computed(() => {
-  const now = currentTime.value;
-  const currentTimestamp = new Date(now).setHours(now.getHours(), now.getMinutes(), 0, 0);
-  let currentIndex = -1;
-
-  props.times.forEach((time, index) => {
-    const [hours, minutes] = time.time.split(':');
-    const timestamp = new Date(now).setHours(parseInt(hours), parseInt(minutes), 0, 0);
-
-    if (currentTimestamp >= timestamp) {
-      currentIndex = index;
-    }
-  });
-
-  return currentIndex;
-});
+  return getPrayerTimeIndex(props.times, currentTime.value)
+})
 
 const displayTimes = computed(() => {
-  const times = [...props.times];
+  const times = [...props.times]
 
   if (currentTimeIndex.value === -1) {
-    times.pop();
+    times.pop()
     times.unshift({
       ...props.times[5],
       name: 'Yatsı',
       time: 'dün'
-    });
+    })
   }
 
-  return times;
-});
+  return times
+})
 
 const getTimeClasses = (index) => ({
   'prayer-time': true,
-  'prayer-time-current': index === currentTimeIndex.value || (index === 0 && currentTimeIndex.value === -1),
+  'prayer-time-current':
+    index === currentTimeIndex.value || (index === 0 && currentTimeIndex.value === -1),
   'prayer-time-past': index < currentTimeIndex.value
-});
+})
 </script>
 
 <template>
   <div class="flex w-full justify-center text-sm mt-10">
     <div class="basis-full max-w-sm px-4 blur-2px">
       <div class="space-y-1.5">
-        <div
-          v-for="(time, index) in displayTimes"
-          :key="time.name"
-          class="prayer-time-item"
-        >
+        <div v-for="(time, index) in displayTimes" :key="time.name" class="prayer-time-item">
           <div class="flex items-center px-2 py-1.5 rounded" :class="getTimeClasses(index)">
             <div class="prayer-time-name">{{ time.name }}</div>
             <i :class="[time.icon, 'prayer-time-icon']" />

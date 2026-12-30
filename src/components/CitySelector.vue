@@ -1,28 +1,28 @@
 <script setup>
-import { ref } from 'vue';
-import CitySelectModal from './CitySelectModal.vue';
+import { ref } from 'vue'
+import CitySelectModal from './CitySelectModal.vue'
 
-const props = defineProps({
+defineProps({
   currentFont: {
     type: String,
     required: true
   }
-});
+})
 
-const emit = defineEmits(['start']);
+const emit = defineEmits(['start'])
 
-const city = ref(localStorage.getItem('selectedCity') || 'Ankara');
-const showModal = ref(false);
+const city = ref(localStorage.getItem('selectedCity') || 'Ankara')
+const showModal = ref(false)
 
 const startCountdown = () => {
-  localStorage.setItem('selectedCity', city.value);
-  emit('start', city.value);
-};
+  localStorage.setItem('selectedCity', city.value)
+  emit('start', city.value)
+}
 
 const handleCitySelect = (selectedCity) => {
-  city.value = selectedCity;
-  localStorage.setItem('selectedCity', selectedCity);
-};
+  city.value = selectedCity
+  localStorage.setItem('selectedCity', selectedCity)
+}
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const handleCitySelect = (selectedCity) => {
           src="@/assets/images/iftar_app_logo.png"
           alt="iftar.app"
           class="w-32 h-32 border-2 border-primary/50 rounded-xl"
-        >
+        />
       </div>
 
       <div class="flex justify-center">
@@ -55,9 +55,7 @@ const handleCitySelect = (selectedCity) => {
         </button>
       </div>
 
-      <div class="flex mt-4 text-3xl w-full justify-center">
-        için iftara
-      </div>
+      <div class="flex mt-4 text-3xl w-full justify-center">için iftara</div>
 
       <div class="flex mt-4 w-full justify-center">
         <button
