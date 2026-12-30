@@ -80,4 +80,4 @@ export const cities = [
   { id: 79, name: 'Kilis' },
   { id: 80, name: 'Osmaniye' },
   { id: 81, name: 'Düzce' }
-];
+]

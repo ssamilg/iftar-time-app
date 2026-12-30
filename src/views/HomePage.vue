@@ -1,14 +1,14 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import CountdownPage from './CountdownPage.vue';
-import ThemePatterns from '../components/ThemePatterns.vue';
-import CitySelector from '../components/CitySelector.vue';
+import { ref, computed, onMounted } from 'vue'
+import CountdownPage from './CountdownPage.vue'
+import ThemePatterns from '../components/ThemePatterns.vue'
+import CitySelector from '../components/CitySelector.vue'
 
-const DEFAULT_THEME = 'islamic';
-const city = ref(localStorage.getItem('selectedCity') || 'Ankara');
-const showCountdown = ref(false);
-const currentTheme = ref(localStorage.getItem('selectedTheme') || DEFAULT_THEME);
-const showPattern = ref(localStorage.getItem('showPattern') !== 'false');
+const DEFAULT_THEME = 'islamic'
+const city = ref(localStorage.getItem('selectedCity') || 'Ankara')
+const showCountdown = ref(false)
+const currentTheme = ref(localStorage.getItem('selectedTheme') || DEFAULT_THEME)
+const showPattern = ref(localStorage.getItem('showPattern') !== 'false')
 const themes = [
   { value: 'light', label: 'Modern', font: 'Inter' },
   { value: 'dark', label: 'Dark', font: 'Roboto' },
@@ -19,65 +19,65 @@ const themes = [
   { value: 'andalus', label: 'Andalus', font: 'Amiri' },
   { value: 'digital', label: 'Digital', font: 'VT323' },
   { value: 'ssg', label: 'SSG', font: 'Poppins' },
-  { value: 'dune', label: 'Dune', font: 'Chakra Petch' },
-];
+  { value: 'dune', label: 'Dune', font: 'Chakra Petch' }
+]
 
 const handleBack = () => {
-  showCountdown.value = false;
-};
+  showCountdown.value = false
+}
 
 const currentFont = computed(() => {
-  const selectedTheme = themes.find(theme => theme.value === currentTheme.value);
-  return selectedTheme?.font || 'system-ui';
-});
+  const selectedTheme = themes.find((theme) => theme.value === currentTheme.value)
+  return selectedTheme?.font || 'system-ui'
+})
 
 const handleThemeChange = (event) => {
-  const newTheme = event.target.value;
-  const html = document.querySelector('html');
+  const newTheme = event.target.value
+  const html = document.querySelector('html')
 
   // First fade out
-  document.body.classList.add('theme-transitioning');
+  document.body.classList.add('theme-transitioning')
 
   // After fade out, change theme and trigger fade in
   setTimeout(() => {
-    currentTheme.value = newTheme;
-    html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('selectedTheme', newTheme);
-    document.body.classList.remove('theme-transitioning');
-  }, 500);
-};
+    currentTheme.value = newTheme
+    html.setAttribute('data-theme', newTheme)
+    localStorage.setItem('selectedTheme', newTheme)
+    document.body.classList.remove('theme-transitioning')
+  }, 500)
+}
 
 const handleStart = (selectedCity) => {
-  city.value = selectedCity;
-  showCountdown.value = true;
-};
+  city.value = selectedCity
+  showCountdown.value = true
+}
 
 const handleSettingsUpdate = (settings) => {
   if (settings.city) {
-    city.value = settings.city;
-    localStorage.setItem('selectedCity', settings.city);
+    city.value = settings.city
+    localStorage.setItem('selectedCity', settings.city)
   }
 
   if (settings.theme) {
-    handleThemeChange({ target: { value: settings.theme } });
+    handleThemeChange({ target: { value: settings.theme } })
   }
 
   if (settings.showPattern !== undefined) {
-    localStorage.setItem('showPattern', settings.showPattern);
-    showPattern.value = settings.showPattern;
+    localStorage.setItem('showPattern', settings.showPattern)
+    showPattern.value = settings.showPattern
   }
-};
+}
 
 onMounted(() => {
-  const html = document.querySelector('html');
-  const savedTheme = localStorage.getItem('selectedTheme') || DEFAULT_THEME;
-  currentTheme.value = savedTheme;
-  html.setAttribute('data-theme', savedTheme);
+  const html = document.querySelector('html')
+  const savedTheme = localStorage.getItem('selectedTheme') || DEFAULT_THEME
+  currentTheme.value = savedTheme
+  html.setAttribute('data-theme', savedTheme)
 
   if (localStorage.getItem('selectedCity')) {
-    showCountdown.value = true;
+    showCountdown.value = true
   }
-});
+})
 </script>
 
 <template>
@@ -104,7 +104,6 @@ onMounted(() => {
           @update-settings="handleSettingsUpdate"
         />
       </div>
-
     </div>
   </div>
 </template>

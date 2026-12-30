@@ -1,8 +1,8 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { cities } from '@/data/cities';
+import { ref, computed } from 'vue'
+import { cities } from '@/data/cities'
 
-const props = defineProps({
+defineProps({
   show: {
     type: Boolean,
     required: true
@@ -11,11 +11,11 @@ const props = defineProps({
     type: String,
     required: true
   }
-});
+})
 
-const emit = defineEmits(['close', 'select']);
+const emit = defineEmits(['close', 'select'])
 
-const searchQuery = ref('');
+const searchQuery = ref('')
 
 const normalizeText = (text) => {
   return text
@@ -26,34 +26,26 @@ const normalizeText = (text) => {
     .replace(/I/g, 'i') // Convert capital dotless I to i
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
-    .trim();
-};
+    .trim()
+}
 
 const filteredCities = computed(() => {
-  const query = normalizeText(searchQuery.value);
-  if (!query) return cities;
+  const query = normalizeText(searchQuery.value)
+  if (!query) return cities
 
-  return cities.filter(city =>
-    normalizeText(city.name).includes(query)
-  );
-});
+  return cities.filter((city) => normalizeText(city.name).includes(query))
+})
 
 const handleSelect = (cityName) => {
-  emit('select', cityName);
-  emit('close');
-};
+  emit('select', cityName)
+  emit('close')
+}
 </script>
 
 <template>
-  <div
-    v-if="show"
-    class="fixed inset-0 bg-base-100 z-50 flex flex-col max-w-lg mx-auto"
-  >
+  <div v-if="show" class="fixed inset-0 bg-base-100 z-50 flex flex-col max-w-lg mx-auto">
     <div class="p-3 border-b border-base-200 flex items-center gap-3">
-      <button
-        class="btn btn-ghost btn-sm btn-circle"
-        @click="$emit('close')"
-      >
+      <button class="btn btn-ghost btn-sm btn-circle" @click="$emit('close')">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"

@@ -1,0 +1,56 @@
+# SPEC-001: Quick wins (HTML, a11y, cache, contrast)
+
+- **Status:** proposed
+- **Priority:** P0
+- **Owner approval (1):** pending
+- **Related audit:** 2026-12-14 (re-verified 2026-12-30)
+
+## Problem
+
+Small correctness issues ship in production: leftover analytics loader, English `lang`, stale year in SEO text, duplicate viewport, weak past-prayer contrast, icon buttons without names, and ASCII “Imsak”.
+
+## Scope
+
+Verified still true on `master` (2026-12-30):
+
+- [ ] Remove the leftover second Google Analytics script that loads `gtag/js?id=G-XXXXXXXX` in `index.html` (keep the real `G-4G4HSLT21Y` config unless a later analytics spec says otherwise)
+- [ ] Set `<html lang="tr">` (currently `lang="en"`)
+- [ ] Refresh stale `2025` mentions in meta keywords / structured data toward current / upcoming Ramadan year copy
+- [ ] Remove duplicate `<meta name="viewport">` (present twice in `index.html`)
+- [ ] Add Netlify headers so hashed `/assets/*` get `Cache-Control: public, max-age=31536000, immutable` (no `public/_headers` today)
+- [ ] Improve contrast of **past** prayer rows (`.prayer-time-past` uses `opacity-40`, ~2.2:1 on typical themes) to meet WCAG AA for text
+- [ ] Add `aria-label` (or visible text) on icon-only buttons (calendar / settings on countdown header; chevron affordance if it remains clickable-only)
+- [ ] Fix UI spelling `Imsak` → `İmsak` in `CountdownPage.vue` `timesTRTranslation.Fajr` (drawer already uses `İmsak`)
+
+## Out of scope
+
+- Font loading / image compression (see SPEC-003)
+- API error UX (see SPEC-002)
+- City SEO routes (see SPEC-004)
+- Changing the real GA measurement ID beyond deleting the placeholder loader
+
+## Acceptance criteria
+
+- [ ] View-source / network: no request to `G-XXXXXXXX`
+- [ ] Document language is Turkish (`lang="tr"`)
+- [ ] Only one viewport meta tag
+- [ ] Meta copy no longer advertises only `2025` as the active year
+- [ ] Deploy Preview response headers for `/assets/*.js` (or css) include long-cache immutable
+- [ ] Past prayer labels/times contrast ≥ 4.5:1 against the theme background (spot-check Islamic + dark)
+- [ ] Screen reader / accessibility tree shows names for previously unlabeled icon buttons
+- [ ] Prayer list shows **İmsak**, not `Imsak`
+
+## Test plan
+
+- Automated: keep `npm run check` green; add a small unit/string assertion if a shared TR labels map is introduced
+- Manual on Deploy Preview: home → countdown → prayer list spelling; inspect Network for GA placeholder; DevTools contrast on a past row
+
+## UI notes / mockup
+
+- No layout redesign — copy/contrast/a11y only
+- Preserve Turkish characters exactly
+
+## Risks
+
+- Aggressive cache headers must target **hashed** Vite assets only, not `index.html`
+- Contrast tweaks can look “louder” on ornate themes — check Ottoman/Seljuk

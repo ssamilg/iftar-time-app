@@ -1,8 +1,9 @@
 <script setup>
-import { onBeforeUnmount, ref, watch, computed } from 'vue';
-import { useStore } from '@/stores';
+import { onBeforeUnmount, ref, watch, computed } from 'vue'
+import { useStore } from '@/stores'
+import { getCountdownParts } from '@/utils/prayerCountdown'
 
-const store = useStore();
+const store = useStore()
 
 const props = defineProps({
   targetTime: {
@@ -17,49 +18,50 @@ const props = defineProps({
     type: Boolean,
     required: true
   }
-});
+})
 
-const emit = defineEmits(['timerComplete', 'duaVisible']);
+const emit = defineEmits(['timerComplete', 'duaVisible'])
 
-const hours = ref(0);
-const minutes = ref(0);
-const seconds = ref(0);
-let intervalId = null;
-let lastDiff = null;
-const showIftarMessage = ref(false);
-let messageTimer = null;
+const hours = ref(0)
+const minutes = ref(0)
+const seconds = ref(0)
+let intervalId = null
+let lastDiff = null
+const showIftarMessage = ref(false)
+let messageTimer = null
 
 const showDua = computed(() => {
-  return props.mode === 'iftar' && hours.value === 0 && minutes.value === 0;
-});
+  return props.mode === 'iftar' && hours.value === 0 && minutes.value === 0
+})
 
 const iftarTime = computed(() => {
-  return store.prayerTimes?.data.timings.Maghrib;
-});
+  return store.prayerTimes?.data.timings.Maghrib
+})
 
-watch(() => [showDua.value, seconds.value], ([isDua, secs]) => {
-  if (isDua) {
-    // Show dua immediately when we enter last minute
-    emit('duaVisible', true);
+watch(
+  () => [showDua.value, seconds.value],
+  ([isDua, secs]) => {
+    if (isDua) {
+      emit('duaVisible', true)
 
-    // Show iftar message only when timer hits 0
-    if (secs === 0) {
-      showIftarMessage.value = true;
-      messageTimer = setTimeout(() => {
-        showIftarMessage.value = false;
-        emit('duaVisible', false);
-        emit('timerComplete');
-      }, 60000);
+      if (secs === 0) {
+        showIftarMessage.value = true
+        messageTimer = setTimeout(() => {
+          showIftarMessage.value = false
+          emit('duaVisible', false)
+          emit('timerComplete')
+        }, 60000)
+      }
+    } else {
+      if (messageTimer) {
+        clearTimeout(messageTimer)
+        messageTimer = null
+      }
+      showIftarMessage.value = false
+      emit('duaVisible', false)
     }
-  } else {
-    if (messageTimer) {
-      clearTimeout(messageTimer);
-      messageTimer = null;
-    }
-    showIftarMessage.value = false;
-    emit('duaVisible', false);
   }
-});
+)
 
 const display = computed(() => {
   const result = {
@@ -71,76 +73,70 @@ const display = computed(() => {
     secondClass: 'countdown countdown-digit-small',
     labelClass: 'digit-label',
     secondLabelClass: 'digit-label'
-  };
+  }
 
   if (hours.value === 0) {
     if (minutes.value === 0) {
-      // Only seconds left
-      result.showMinutes = false;
-      result.secondClass = 'countdown countdown-digit-xlarge';
-      result.secondLabelClass = 'digit-label-large';
+      result.showMinutes = false
+      result.secondClass = 'countdown countdown-digit-xlarge'
+      result.secondLabelClass = 'digit-label-large'
     } else {
-      // Minutes and seconds
-      result.minuteClass = 'countdown countdown-digit-large';
-      result.secondClass = 'countdown countdown-digit-large';
+      result.minuteClass = 'countdown countdown-digit-large'
+      result.secondClass = 'countdown countdown-digit-large'
     }
   } else {
-    // Hours, minutes and seconds
-    result.secondClass += ' mb-2';
-    result.secondLabelClass = 'digit-label-small';
-    result.showHours = true;
+    result.secondClass += ' mb-2'
+    result.secondLabelClass = 'digit-label-small'
+    result.showHours = true
   }
 
-  return result;
-});
+  return result
+})
 
 const calculateTimeDiff = () => {
-  const now = new Date();
-  const diff = props.targetTime - now;
+  const now = new Date()
+  const diff = props.targetTime - now
+  const parts = getCountdownParts(diff)
 
-  if (diff <= 0) {
-    hours.value = 0;
-    minutes.value = 0;
-    seconds.value = 0;
+  hours.value = parts.hours
+  minutes.value = parts.minutes
+  seconds.value = parts.seconds
 
-    if (lastDiff > 0) {
-      if (!showDua.value) {
-        emit('timerComplete');
-      }
-    }
-  } else {
-    hours.value = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    minutes.value = Math.floor((diff / 1000 / 60) % 60);
-    seconds.value = Math.floor((diff / 1000) % 60);
+  if (parts.completed && lastDiff > 0 && !showDua.value) {
+    emit('timerComplete')
   }
 
-  lastDiff = diff;
-};
+  lastDiff = diff
+}
 
 const startCounter = () => {
   if (intervalId) {
-    clearInterval(intervalId);
-    intervalId = null;
+    clearInterval(intervalId)
+    intervalId = null
   }
 
-  calculateTimeDiff();
-  intervalId = setInterval(calculateTimeDiff, 1000);
-};
+  calculateTimeDiff()
+  intervalId = setInterval(calculateTimeDiff, 1000)
+}
 
-watch(() => props.targetTime, () => {
-  startCounter();
-}, { immediate: true });
+watch(
+  () => props.targetTime,
+  () => {
+    startCounter()
+  },
+  { immediate: true }
+)
 
 onBeforeUnmount(() => {
   if (intervalId) {
-    clearInterval(intervalId);
-    intervalId = null;
+    clearInterval(intervalId)
+    intervalId = null
   }
   if (messageTimer) {
-    clearTimeout(messageTimer);
-    messageTimer = null;
+    clearTimeout(messageTimer)
+    messageTimer = null
   }
-});
+})
 </script>
 
 <template>
