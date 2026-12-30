@@ -3,6 +3,7 @@ import axios from '@/plugins/axios'
 import { getDiyanetPrayerTimes } from '@/services/diyanetService'
 import { getAladhanPrayerTimes } from '@/services/aladhanService'
 import { canShowCountdown, hasUsablePrayerPayload } from '@/utils/prayerPayload'
+import { getFetchErrorCopy } from '@/utils/fetchErrorCopy'
 import { getPreviewDemoMode } from '@/utils/previewDemo'
 import {
   DIYANET_ATTEMPT_TIMEOUT_MS,
@@ -26,6 +27,7 @@ function applyResult(store, result, source) {
   store.dataSource = source
   store.fetchError = false
   store.isOffline = false
+  store.fallbackFailed = false
   store.retryAttempt = 0
 }
 
@@ -41,10 +43,11 @@ function isUsablePair(result) {
   return !!result && hasUsablePrayerPayload(result.today) && hasUsablePrayerPayload(result.tomorrow)
 }
 
-function markFetchFailed(store, { offline = false } = {}) {
+function markFetchFailed(store, { offline = false, fallbackFailed = false } = {}) {
   clearTimes(store)
   store.fetchError = true
   store.isOffline = offline
+  store.fallbackFailed = !offline && fallbackFailed
   store.retryAttempt = 0
   store.dataSource = null
 }
@@ -120,6 +123,7 @@ export const useStore = defineStore('index', {
     isLoading: false,
     fetchError: false,
     isOffline: false,
+    fallbackFailed: false,
     retryAttempt: 0,
     dataSource: null,
     hijriDate: null,
@@ -144,6 +148,12 @@ export const useStore = defineStore('index', {
       }
 
       return message
+    },
+    fetchErrorCopy(state) {
+      return getFetchErrorCopy({
+        isOffline: state.isOffline,
+        fallbackFailed: state.fallbackFailed
+      })
     }
   },
 
@@ -196,6 +206,7 @@ export const useStore = defineStore('index', {
       this.isLoading = true
       this.fetchError = false
       this.isOffline = false
+      this.fallbackFailed = false
       this.retryAttempt = 0
 
       const demoMode = getPreviewDemoMode()
@@ -213,7 +224,7 @@ export const useStore = defineStore('index', {
         } else if (demoMode === 'fallback') {
           const loaded = await loadAladhan(this, generation)
           if (!loaded && isCurrentFetchGeneration(this.fetchGeneration, generation)) {
-            markFetchFailed(this)
+            markFetchFailed(this, { fallbackFailed: true })
             lastError = new Error('Aladhan fallback unavailable')
           }
         } else if (demoMode === 'error') {
@@ -263,6 +274,7 @@ export const useStore = defineStore('index', {
       this.isLoading = true
       this.fetchError = false
       this.isOffline = false
+      this.fallbackFailed = false
       this.retryAttempt = 0
 
       let result = null
@@ -280,7 +292,7 @@ export const useStore = defineStore('index', {
         if (!isCurrentFetchGeneration(this.fetchGeneration, generation)) {
           result = null
         } else if (!loaded || !this.hasCountdownData) {
-          markFetchFailed(this)
+          markFetchFailed(this, { fallbackFailed: true })
           throw new Error('Aladhan fallback unavailable')
         } else {
           result = {
@@ -291,7 +303,7 @@ export const useStore = defineStore('index', {
         }
       } catch (error) {
         if (isCurrentFetchGeneration(this.fetchGeneration, generation) && !this.fetchError) {
-          markFetchFailed(this)
+          markFetchFailed(this, { fallbackFailed: true })
         }
         console.error('Error fetching fallback times:', error)
         throw error

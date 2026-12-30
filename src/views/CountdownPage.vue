@@ -247,15 +247,11 @@ onMounted(() => {
       data-testid="error-state"
     >
       <i class="bi bi-exclamation-triangle text-4xl text-primary opacity-80" aria-hidden="true"></i>
-      <div class="text-2xl font-medium text-primary">
-        {{ store.isOffline ? 'Bağlantı yok' : 'Vakitler alınamadı' }}
+      <div class="text-2xl font-medium text-primary" data-testid="error-title">
+        {{ store.fetchErrorCopy.title }}
       </div>
-      <div class="text-base opacity-70 max-w-sm">
-        {{
-          store.isOffline
-            ? 'İnternet bağlantınızı kontrol edip tekrar deneyin.'
-            : 'Ağ bağlantınızı kontrol edin.'
-        }}
+      <div class="text-base opacity-70 max-w-sm" data-testid="error-detail">
+        {{ store.fetchErrorCopy.detail }}
       </div>
       <button
         type="button"

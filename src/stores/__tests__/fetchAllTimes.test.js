@@ -95,8 +95,23 @@ describe('store fetchAllTimes product rules', () => {
     await expect(store.fetchFallbackTimes()).rejects.toThrow()
 
     expect(store.fetchError).toBe(true)
+    expect(store.fallbackFailed).toBe(true)
     expect(store.hasCountdownData).toBe(false)
     expect(store.dataSource).toBe(null)
+    expect(store.fetchErrorCopy.detail).toBe('Yedek kaynaktan da vakitler alınamadı.')
+  })
+
+  it('uses the Diyanet-unavailable copy after primary retries fail', async () => {
+    getDiyanetPrayerTimes.mockRejectedValue(new Error('Diyanet down'))
+    const store = useStore()
+
+    await expect(store.fetchAllTimes()).rejects.toThrow()
+
+    expect(store.fallbackFailed).toBe(false)
+    expect(store.fetchErrorCopy).toEqual({
+      title: 'Vakitler alınamadı',
+      detail: 'Diyanet vakit servisine şu an ulaşılamıyor.'
+    })
   })
 
   it('ignores a stale Diyanet success after a newer fetch started', async () => {
