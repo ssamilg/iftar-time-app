@@ -13,11 +13,14 @@ Short orientation for coding agents. Prefer linked specs over inventing scope.
 
 ```sh
 npm install
+npm audit            # REQUIRED before starting work; report findings in the PR
 npm run dev          # http://localhost:5173
 npm run check        # REQUIRED gate before opening/updating a PR
 ```
 
 `npm run check` = lint + Prettier check + Vitest + production build.
+
+Before coding: run `npm audit`. New dependencies an agent adds must not introduce known vulnerabilities. Pre-existing audit findings are reported in the PR — do not silently fix them outside the task’s scope.
 
 ## Folder map
 
@@ -49,6 +52,7 @@ npm run check        # REQUIRED gate before opening/updating a PR
 - Keep Turkish orthography correct (`İ` / `ı`, `ş`, `ğ`, …) — do not “ASCII-fix” UI strings
 - Do **not** implement product specs in the same PR that only proposes them
 - Keep deps minimal; prefer extracting pure utils over large refactors
+- Faded past prayer rows (`.prayer-time-past` / `opacity-40`) are intentional — do **not** change their opacity, color, or font size for contrast
 
 ## Boss workflow (two human approvals)
 

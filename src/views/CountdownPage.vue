@@ -9,8 +9,8 @@ import ImsakiyeDrawer from '@/components/ImsakiyeDrawer.vue'
 import SettingsPage from '@/views/SettingsPage.vue'
 import { getHijriMonthById } from '@/constants/hijriMonths'
 import { applyClockTime, resolveTimerMode } from '@/utils/prayerCountdown'
+import { timesTRTranslation } from '@/utils/prayerLabels'
 
-// Set locale to Turkish
 dayjs.locale('tr')
 
 const props = defineProps({
@@ -41,15 +41,6 @@ const state = reactive({
   isNextSahur: false,
   nextTimeLabel: ''
 })
-
-const timesTRTranslation = {
-  Sunrise: 'Güneş',
-  Fajr: 'Imsak',
-  Dhuhr: 'Öğle',
-  Asr: 'İkindi',
-  Maghrib: 'Akşam',
-  Isha: 'Yatsı'
-}
 
 const displayCity = computed(() => {
   return props.currentTheme === 'dune' ? 'Arrakis' : store.selectedCity
@@ -227,17 +218,21 @@ onMounted(() => {
                   </div>
 
                   <button
+                    type="button"
                     class="btn btn-circle btn-primary btn-ghost btn-sm"
+                    aria-label="İmsakiye"
                     @click="showImsakiye = true"
                   >
-                    <i class="bi bi-calendar3"></i>
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
                   </button>
 
                   <button
+                    type="button"
                     class="btn btn-circle btn-primary btn-ghost btn-sm"
+                    aria-label="Ayarlar"
                     @click="handleSettingsClick"
                   >
-                    <i class="bi bi-gear"></i>
+                    <i class="bi bi-gear" aria-hidden="true"></i>
                   </button>
                 </div>
               </div>
@@ -288,12 +283,14 @@ onMounted(() => {
           </transition>
         </div>
 
-        <div
-          class="flex justify-center pb-2 cursor-pointer opacity-40 hover:opacity-70 transition-opacity"
+        <button
+          type="button"
+          class="flex justify-center pb-2 cursor-pointer opacity-40 hover:opacity-70 transition-opacity w-full"
+          aria-label="İmsakiye"
           @click="showImsakiye = true"
         >
-          <i class="bi bi-chevron-double-up text-xl animate-bounce-slow"></i>
-        </div>
+          <i class="bi bi-chevron-double-up text-xl animate-bounce-slow" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
 

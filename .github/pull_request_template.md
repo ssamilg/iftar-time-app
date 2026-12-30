@@ -30,6 +30,8 @@ Concrete clicks (replace with this PR’s preview host):
 
 ## Agent checklist
 
+- [ ] `npm audit` run before work; new deps introduce no known vulns; pre-existing findings reported here (not silently fixed)
 - [ ] `npm run check` passes locally
 - [ ] No new paid services / analytics without an approved spec
 - [ ] Turkish UI copy reviewed for `İ`/`ı` and related characters
+- [ ] Past prayer-row fade left unchanged (intentional design; not a contrast fix target)
