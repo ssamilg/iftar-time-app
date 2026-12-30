@@ -36,5 +36,5 @@ See [`ROADMAP.md`](./ROADMAP.md) for order. Individual specs:
 | [002](./002-data-resilience.md) | API error + retry + Aladhan fallback (auto-fallback superseded by 002.1) |
 | [002.1](./002.1-manual-fallback.md) | Manual Aladhan fallback only; Diyanet retries; offline gating |
 | [003](./003-mobile-performance.md) | Mobile LCP / fonts / image weight |
-| [004](./004-seo-city-pages.md) | Prerendered city pages + sitemap |
+| [004](./004-seo-city-pages.md) | Prerendered city pages + sitemap (approved 30 Dec 2026) |
 | [005](./005-pwa.md) | Manifest + offline service worker |

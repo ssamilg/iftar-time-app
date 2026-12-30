@@ -1,10 +1,20 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import CountdownPage from './CountdownPage.vue'
 import ThemePatterns from '../components/ThemePatterns.vue'
 import CitySelector from '../components/CitySelector.vue'
 import { DEFAULT_THEME, applyThemeFont } from '../utils/themeFonts'
+import { useStore } from '@/stores'
+import { findCityBySlug, parseCitySlugFromPath } from '@/utils/citySlug'
+import {
+  applyCityDocumentMeta,
+  applyHomeDocumentMeta,
+  isOnCityPath,
+  syncCityPath,
+  syncHomePath
+} from '@/utils/citySeo'
 
+const store = useStore()
 const city = ref(localStorage.getItem('selectedCity') || 'Ankara')
 const showCountdown = ref(false)
 const currentTheme = ref(localStorage.getItem('selectedTheme') || DEFAULT_THEME)
@@ -24,6 +34,12 @@ const themes = [
 
 const handleBack = () => {
   showCountdown.value = false
+
+  if (isOnCityPath()) {
+    syncHomePath()
+  } else {
+    applyHomeDocumentMeta()
+  }
 }
 
 const currentFont = computed(() => {
@@ -35,10 +51,8 @@ const handleThemeChange = (event) => {
   const newTheme = event.target.value
   const html = document.querySelector('html')
 
-  // First fade out
   document.body.classList.add('theme-transitioning')
 
-  // After fade out, change theme and trigger fade in
   setTimeout(() => {
     currentTheme.value = newTheme
     html.setAttribute('data-theme', newTheme)
@@ -48,15 +62,30 @@ const handleThemeChange = (event) => {
   }, 500)
 }
 
-const handleStart = (selectedCity) => {
+const openCountdownForCity = (selectedCity, { syncPath = false } = {}) => {
   city.value = selectedCity
+  store.setSelectedCity(selectedCity)
   showCountdown.value = true
+
+  if (syncPath || isOnCityPath()) {
+    syncCityPath(selectedCity, { replace: true })
+  } else {
+    applyHomeDocumentMeta()
+  }
+}
+
+const handleStart = (selectedCity) => {
+  openCountdownForCity(selectedCity, { syncPath: false })
 }
 
 const handleSettingsUpdate = (settings) => {
   if (settings.city) {
     city.value = settings.city
-    localStorage.setItem('selectedCity', settings.city)
+    store.setSelectedCity(settings.city)
+
+    if (isOnCityPath()) {
+      syncCityPath(settings.city)
+    }
   }
 
   if (settings.theme) {
@@ -69,6 +98,31 @@ const handleSettingsUpdate = (settings) => {
   }
 }
 
+const bootFromLocation = () => {
+  const slug = parseCitySlugFromPath(window.location.pathname)
+  const matched = slug ? findCityBySlug(slug) : null
+  let bootedFromCityPath = false
+
+  if (matched) {
+    openCountdownForCity(matched.name, { syncPath: true })
+    applyCityDocumentMeta(matched.name)
+    bootedFromCityPath = true
+  } else if (localStorage.getItem('selectedCity')) {
+    city.value = localStorage.getItem('selectedCity')
+    store.setSelectedCity(city.value)
+    showCountdown.value = true
+    applyHomeDocumentMeta()
+  } else {
+    applyHomeDocumentMeta()
+  }
+
+  return bootedFromCityPath
+}
+
+const handlePopState = () => {
+  bootFromLocation()
+}
+
 onMounted(() => {
   const html = document.querySelector('html')
   const savedTheme = localStorage.getItem('selectedTheme') || DEFAULT_THEME
@@ -76,9 +130,12 @@ onMounted(() => {
   html.setAttribute('data-theme', savedTheme)
   applyThemeFont(savedTheme)
 
-  if (localStorage.getItem('selectedCity')) {
-    showCountdown.value = true
-  }
+  bootFromLocation()
+  window.addEventListener('popstate', handlePopState)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('popstate', handlePopState)
 })
 </script>
 
@@ -99,7 +156,7 @@ onMounted(() => {
 
         <CountdownPage
           v-else
-          :city="city"
+          :key="city"
           :current-theme="currentTheme"
           :themes="themes"
           @back="handleBack"

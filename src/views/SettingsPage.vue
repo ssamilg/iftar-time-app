@@ -62,6 +62,7 @@ const handleSave = () => {
 
   if (selectedCity.value !== props.currentCity) {
     store.setSelectedCity(selectedCity.value)
+    settings.city = selectedCity.value
     emit('refresh')
   }
 
@@ -76,6 +77,7 @@ const handleClose = () => {
 const handleCitySelect = (city) => {
   selectedCity.value = city
   store.setSelectedCity(selectedCity.value)
+  emit('updateSettings', { city: selectedCity.value })
   emit('refresh')
   emit('close')
 }

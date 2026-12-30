@@ -279,9 +279,9 @@ onMounted(() => {
             <div class="flex items-center justify-center w-full gap-4">
               <div class="basis-auto">
                 <div class="text-2xl flex items-center gap-4">
-                  <div class="basis-auto" @click="handleSettingsClick">
+                  <h1 class="basis-auto" @click="handleSettingsClick">
                     {{ displayCity }}
-                  </div>
+                  </h1>
 
                   <button
                     type="button"
