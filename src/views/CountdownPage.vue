@@ -219,6 +219,7 @@ onMounted(() => {
 
     <div
       v-else-if="store.fetchError || !store.hasCountdownData"
+      role="alert"
       class="flex flex-col items-center justify-center w-full h-full animate-fade-in gap-4 px-6 py-8 text-center"
     >
       <i class="bi bi-exclamation-triangle text-4xl text-primary opacity-80" aria-hidden="true"></i>
