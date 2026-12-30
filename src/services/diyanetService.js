@@ -3,6 +3,11 @@ import { formatDiyanetDay, getDateStr, normalizeTurkish } from '@/utils/diyanetF
 
 const API_BASE = 'https://ezanvakti.emushaf.net'
 const CITIES_CACHE_KEY = 'diyanet_cache_cities'
+const REQUEST_TIMEOUT_MS = 12000
+
+const client = axios.create({
+  timeout: REQUEST_TIMEOUT_MS
+})
 
 function getCachedCities() {
   const raw = localStorage.getItem(CITIES_CACHE_KEY)
@@ -45,7 +50,7 @@ async function fetchDistrictID(cityName) {
 
   let cities = getCachedCities()
   if (!cities) {
-    const { data } = await axios.get(`${API_BASE}/sehirler/2`)
+    const { data } = await client.get(`${API_BASE}/sehirler/2`)
     cities = data
     setCachedCities(cities)
   }
@@ -56,7 +61,7 @@ async function fetchDistrictID(cityName) {
     throw new Error(`City not found: ${cityName}`)
   }
 
-  const { data: districts } = await axios.get(`${API_BASE}/ilceler/${city.SehirID}`)
+  const { data: districts } = await client.get(`${API_BASE}/ilceler/${city.SehirID}`)
   const district = districts.find((d) => normalizeTurkish(d.IlceAdi) === normalizedCity)
 
   if (!district) {
@@ -71,7 +76,7 @@ export async function getDiyanetPrayerTimes(cityName) {
 
   if (!timesArray) {
     const districtID = await fetchDistrictID(cityName)
-    const { data } = await axios.get(`${API_BASE}/vakitler/${districtID}`)
+    const { data } = await client.get(`${API_BASE}/vakitler/${districtID}`)
     timesArray = data
     setCachedTimes(cityName, timesArray)
   }

@@ -34,4 +34,3 @@ Concrete clicks (replace with this PR’s preview host):
 - [ ] `npm run check` passes locally
 - [ ] No new paid services / analytics without an approved spec
 - [ ] Turkish UI copy reviewed for `İ`/`ı` and related characters
-- [ ] Past prayer-row fade left unchanged (intentional design; not a contrast fix target)
