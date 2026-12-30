@@ -46,6 +46,7 @@ const showDua = ref(false)
 const showImsakiye = ref(false)
 const showInstallDrawer = ref(false)
 const canPromptAndroid = ref(false)
+const awaitingBip = ref(false)
 const isInstalled = ref(isStandaloneDisplay())
 const iosVariant = ref(
   getIosInstallVariant(
@@ -70,7 +71,8 @@ const installUi = computed(() => {
     standalone: isInstalled.value,
     iosVariant: iosVariant.value,
     canPromptAndroid: canPromptAndroid.value,
-    forceIosDemo: forceIosDemo.value
+    forceIosDemo: forceIosDemo.value,
+    awaitingBip: awaitingBip.value
   })
 })
 
@@ -272,12 +274,15 @@ onMounted(() => {
   fetchData()
 
   installPromptController = createInstallPromptController()
-  unsubscribeInstallPrompt = installPromptController.subscribe(({ canPrompt, installed }) => {
-    canPromptAndroid.value = canPrompt
-    if (installed) {
-      isInstalled.value = true
+  unsubscribeInstallPrompt = installPromptController.subscribe(
+    ({ canPrompt, installed, awaitingBip: waiting }) => {
+      canPromptAndroid.value = canPrompt
+      awaitingBip.value = waiting === true
+      if (installed) {
+        isInstalled.value = true
+      }
     }
-  })
+  )
 })
 
 onUnmounted(() => {

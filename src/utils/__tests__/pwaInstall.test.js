@@ -3,6 +3,7 @@ import {
   INSTALL_VARIANTS,
   getIosInstallVariant,
   getInstallAriaLabel,
+  getSafariMajorVersion,
   isIosDevice,
   resolveInstallUiState
 } from '../pwaInstall.js'
@@ -17,14 +18,36 @@ describe('pwaInstall', () => {
     expect(isIosDevice('Mozilla/5.0 (Windows NT 10.0)', 'Win32', 0)).toBe(false)
   })
 
+  it('uses Version/ for Safari major version (iOS 26 freezes OS at 18_x)', () => {
+    expect(
+      getSafariMajorVersion(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
+      )
+    ).toBe(26)
+
+    expect(
+      getSafariMajorVersion(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'
+      )
+    ).toBe(18)
+  })
+
   it('maps browser-specific iOS install variants', () => {
+    expect(
+      getIosInstallVariant(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+        'iPhone',
+        5
+      )
+    ).toBe(INSTALL_VARIANTS.SAFARI_CURRENT)
+
     expect(
       getIosInstallVariant(
         'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
         'iPhone',
         5
       )
-    ).toBe(INSTALL_VARIANTS.SAFARI_CURRENT)
+    ).toBe(INSTALL_VARIANTS.SAFARI_LEGACY)
 
     expect(
       getIosInstallVariant(
@@ -67,13 +90,29 @@ describe('pwaInstall', () => {
     ).toBe(INSTALL_VARIANTS.IN_APP)
   })
 
-  it('keeps a reserved header slot until installed', () => {
+  it('reserves a slot only while awaiting a late Chromium install prompt', () => {
     expect(
       resolveInstallUiState({
         standalone: false,
         iosVariant: null,
         canPromptAndroid: false,
-        forceIosDemo: false
+        forceIosDemo: false,
+        awaitingBip: false
+      })
+    ).toEqual({
+      mode: 'hidden',
+      showButton: false,
+      reserveSlot: false,
+      ariaLabel: 'Ana ekrana ekle'
+    })
+
+    expect(
+      resolveInstallUiState({
+        standalone: false,
+        iosVariant: null,
+        canPromptAndroid: false,
+        forceIosDemo: false,
+        awaitingBip: true
       })
     ).toEqual({
       mode: 'hidden',
@@ -101,6 +140,7 @@ describe('pwaInstall', () => {
     ).toMatchObject({
       mode: 'android',
       showButton: true,
+      reserveSlot: false,
       ariaLabel: 'Uygulamayı yükle'
     })
 
@@ -124,9 +164,10 @@ describe('pwaInstall', () => {
     expect(getInstallAriaLabel('ios')).toBe('Ana ekrana ekle')
   })
 
-  it('returns Turkish drawer copy for each variant', () => {
+  it('returns Turkish drawer copy with the iOS share glyph', () => {
     const safari = getInstallDrawerContent(INSTALL_VARIANTS.SAFARI_CURRENT)
     expect(safari.title).toBe('Ana ekrana ekle')
+    expect(safari.steps.some((step) => step.icon === 'bi-box-arrow-up')).toBe(true)
     expect(safari.steps.some((step) => step.text.includes('Paylaş'))).toBe(true)
     expect(safari.steps.some((step) => step.text.includes('Ana Ekrana Ekle'))).toBe(true)
 

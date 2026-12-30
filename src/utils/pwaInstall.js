@@ -1,5 +1,10 @@
 import { getPreviewDemoMode, isPreviewDemoEnabled } from './previewDemo.js'
 import { isStandaloneDisplay } from './pwaDisplay.js'
+import {
+  captureInstallPromptEarly,
+  promptInstall,
+  subscribeInstallPrompt
+} from './installPromptEarly.js'
 
 const IN_APP_UA =
   /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|Twitter|TikTok|Snapchat|LinkedInApp|MicroMessenger|WhatsApp|GSA\//i
@@ -21,8 +26,8 @@ export function isIosDevice(userAgent = '', platform = '', maxTouchPoints = 0) {
   return isClassicIos || isIpadOs
 }
 
-export function getIosMajorVersion(userAgent = '') {
-  const match = String(userAgent).match(/OS (\d+)[._]/)
+export function getSafariMajorVersion(userAgent = '') {
+  const match = String(userAgent).match(/Version\/(\d+)/)
   let version = 0
 
   if (match) {
@@ -51,7 +56,7 @@ export function getIosInstallVariant(
       variant = INSTALL_VARIANTS.FIREFOX
     } else if (/Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua)) {
       variant =
-        getIosMajorVersion(ua) >= 18
+        getSafariMajorVersion(ua) >= 26
           ? INSTALL_VARIANTS.SAFARI_CURRENT
           : INSTALL_VARIANTS.SAFARI_LEGACY
     } else {
@@ -80,7 +85,8 @@ export function resolveInstallUiState({
   standalone = false,
   iosVariant = null,
   canPromptAndroid = false,
-  forceIosDemo = false
+  forceIosDemo = false,
+  awaitingBip = false
 } = {}) {
   let mode = 'hidden'
   let showButton = false
@@ -91,12 +97,10 @@ export function resolveInstallUiState({
   } else if (forceIosDemo || iosVariant) {
     mode = 'ios'
     showButton = true
-    reserveSlot = true
   } else if (canPromptAndroid) {
     mode = 'android'
     showButton = true
-    reserveSlot = true
-  } else {
+  } else if (awaitingBip) {
     reserveSlot = true
   }
 
@@ -109,71 +113,29 @@ export function resolveInstallUiState({
 }
 
 export function createInstallPromptController({
-  addEventListener = typeof window !== 'undefined'
-    ? window.addEventListener.bind(window)
-    : () => {},
-  removeEventListener = typeof window !== 'undefined'
-    ? window.removeEventListener.bind(window)
-    : () => {},
   matchStandalone = () => isStandaloneDisplay()
 } = {}) {
-  let deferredPrompt = null
+  captureInstallPromptEarly()
+
   let installed = matchStandalone()
-  const listeners = new Set()
-
-  const notify = () => {
-    for (const listener of listeners) {
-      listener({
-        canPrompt: !installed && deferredPrompt != null,
-        installed
-      })
-    }
-  }
-
-  const onBeforeInstall = (event) => {
-    event.preventDefault()
-    deferredPrompt = event
-    notify()
-  }
-
-  const onAppInstalled = () => {
-    deferredPrompt = null
-    installed = true
-    notify()
-  }
-
-  addEventListener('beforeinstallprompt', onBeforeInstall)
-  addEventListener('appinstalled', onAppInstalled)
 
   return {
     subscribe(listener) {
-      listeners.add(listener)
-      listener({
-        canPrompt: !installed && deferredPrompt != null,
-        installed
+      return subscribeInstallPrompt((snapshot) => {
+        if (snapshot.installed || matchStandalone()) {
+          installed = true
+        }
+
+        listener({
+          canPrompt: !installed && snapshot.canPrompt,
+          installed,
+          awaitingBip: !installed && snapshot.awaitingBip
+        })
       })
-
-      return () => {
-        listeners.delete(listener)
-      }
     },
-    async prompt() {
-      let accepted = false
-
-      if (deferredPrompt) {
-        deferredPrompt.prompt()
-        const choice = await deferredPrompt.userChoice
-        accepted = choice?.outcome === 'accepted'
-        deferredPrompt = null
-        notify()
-      }
-
-      return accepted
+    prompt() {
+      return promptInstall()
     },
-    dispose() {
-      removeEventListener('beforeinstallprompt', onBeforeInstall)
-      removeEventListener('appinstalled', onAppInstalled)
-      listeners.clear()
-    }
+    dispose() {}
   }
 }
