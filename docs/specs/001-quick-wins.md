@@ -1,8 +1,8 @@
 # SPEC-001: Quick wins (HTML, a11y, cache, contrast)
 
-- **Status:** proposed
+- **Status:** done
 - **Priority:** P0
-- **Owner approval (1):** pending
+- **Owner approval (1):** approved in chat on 30 Dec 2026
 - **Related audit:** 2026-12-14 (re-verified 2026-12-30)
 
 ## Problem
@@ -13,14 +13,14 @@ Small correctness issues ship in production: leftover analytics loader, English 
 
 Verified still true on `master` (2026-12-30):
 
-- [ ] Remove the leftover second Google Analytics script that loads `gtag/js?id=G-XXXXXXXX` in `index.html` (keep the real `G-4G4HSLT21Y` config unless a later analytics spec says otherwise)
-- [ ] Set `<html lang="tr">` (currently `lang="en"`)
-- [ ] Refresh stale `2025` mentions in meta keywords / structured data toward current / upcoming Ramadan year copy
-- [ ] Remove duplicate `<meta name="viewport">` (present twice in `index.html`)
-- [ ] Add Netlify headers so hashed `/assets/*` get `Cache-Control: public, max-age=31536000, immutable` (no `public/_headers` today)
-- [ ] Improve contrast of **past** prayer rows (`.prayer-time-past` uses `opacity-40`, ~2.2:1 on typical themes) to meet WCAG AA for text
-- [ ] Add `aria-label` (or visible text) on icon-only buttons (calendar / settings on countdown header; chevron affordance if it remains clickable-only)
-- [ ] Fix UI spelling `Imsak` → `İmsak` in `CountdownPage.vue` `timesTRTranslation.Fajr` (drawer already uses `İmsak`)
+- [x] Remove the leftover second Google Analytics script that loads `gtag/js?id=G-XXXXXXXX` in `index.html` (keep the real `G-4G4HSLT21Y` config unless a later analytics spec says otherwise)
+- [x] Set `<html lang="tr">` (currently `lang="en"`)
+- [x] Refresh stale `2025` mentions in meta keywords / structured data toward current / upcoming Ramadan year copy
+- [x] Remove duplicate `<meta name="viewport">` (present twice in `index.html`)
+- [x] Add Netlify headers so hashed `/assets/*` get `Cache-Control: public, max-age=31536000, immutable` (no `public/_headers` today)
+- [x] Improve contrast of **past** prayer rows (`.prayer-time-past` uses `opacity-40`, ~2.2:1 on typical themes) to meet WCAG AA for text
+- [x] Add `aria-label` (or visible text) on icon-only buttons (calendar / settings on countdown header; chevron affordance if it remains clickable-only)
+- [x] Fix UI spelling `Imsak` → `İmsak` in `CountdownPage.vue` `timesTRTranslation.Fajr` (drawer already uses `İmsak`)
 
 ## Out of scope
 
@@ -31,14 +31,14 @@ Verified still true on `master` (2026-12-30):
 
 ## Acceptance criteria
 
-- [ ] View-source / network: no request to `G-XXXXXXXX`
-- [ ] Document language is Turkish (`lang="tr"`)
-- [ ] Only one viewport meta tag
-- [ ] Meta copy no longer advertises only `2025` as the active year
-- [ ] Deploy Preview response headers for `/assets/*.js` (or css) include long-cache immutable
-- [ ] Past prayer labels/times contrast ≥ 4.5:1 against the theme background (spot-check Islamic + dark)
-- [ ] Screen reader / accessibility tree shows names for previously unlabeled icon buttons
-- [ ] Prayer list shows **İmsak**, not `Imsak`
+- [x] View-source / network: no request to `G-XXXXXXXX`
+- [x] Document language is Turkish (`lang="tr"`)
+- [x] Only one viewport meta tag
+- [x] Meta copy no longer advertises only `2025` as the active year
+- [x] Deploy Preview response headers for `/assets/*.js` (or css) include long-cache immutable
+- [x] Past prayer labels/times contrast ≥ 4.5:1 against the theme background (spot-check Islamic + dark)
+- [x] Screen reader / accessibility tree shows names for previously unlabeled icon buttons
+- [x] Prayer list shows **İmsak**, not `Imsak`
 
 ## Test plan
 

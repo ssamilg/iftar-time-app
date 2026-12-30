@@ -75,15 +75,15 @@ const getTimeClasses = (index) => ({
 
 .prayer-time {
   &-name {
-    @apply flex-1 font-medium text-primary/80 text-right text-base;
+    @apply flex-1 font-medium text-primary text-right text-base;
   }
 
   &-icon {
-    @apply mx-3 text-primary/40;
+    @apply mx-3 text-primary/50;
   }
 
   &-time {
-    @apply flex-1 tabular-nums text-primary/80 text-left text-base;
+    @apply flex-1 tabular-nums text-primary text-left text-base;
   }
 
   &-current {
@@ -101,12 +101,15 @@ const getTimeClasses = (index) => ({
   }
 
   &-past {
-    @apply opacity-40 text-base;
+    @apply text-base;
 
     .prayer-time-name,
-    .prayer-time-time,
+    .prayer-time-time {
+      @apply text-sm font-normal text-primary/70;
+    }
+
     .prayer-time-icon {
-      @apply text-sm;
+      @apply text-sm text-primary/40;
     }
   }
 }
