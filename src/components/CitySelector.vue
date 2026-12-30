@@ -30,8 +30,10 @@ const handleCitySelect = (selectedCity) => {
     <div class="basis-auto w-full">
       <div class="flex items-center gap-2 absolute top-5 left-1/2 -translate-x-1/2">
         <img
-          src="@/assets/images/iftar_app_logo.png"
+          src="@/assets/images/iftar_app_logo.webp"
           alt="iftar.app"
+          width="128"
+          height="128"
           class="w-32 h-32 border-2 border-primary/50 rounded-xl"
         />
       </div>

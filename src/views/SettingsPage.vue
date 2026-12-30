@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import CitySelectModal from '@/components/CitySelectModal.vue'
 import { useStore } from '@/stores'
+import { loadSettingsThemeFonts } from '@/utils/themeFonts'
 
 const props = defineProps({
   currentCity: {
@@ -84,6 +85,10 @@ const handleThemeChange = (theme) => {
   emit('updateSettings', { theme })
   emit('close')
 }
+
+onMounted(() => {
+  loadSettingsThemeFonts()
+})
 </script>
 
 <template>

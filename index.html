@@ -19,23 +19,45 @@
     <link rel="canonical" href="https://iftar.app">
 
     <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kavivanar&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Mirza:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Quintessential&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400..700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Prata&display=swap" rel="stylesheet">
-
+    <script>
+      (function () {
+        var themeFonts = {
+          light: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap',
+          dark: 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap',
+          islamic: 'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap',
+          sufi: 'https://fonts.googleapis.com/css2?family=El+Messiri:wght@400..700&display=swap',
+          ottoman: 'https://fonts.googleapis.com/css2?family=Prata&display=swap',
+          seljuk: 'https://fonts.googleapis.com/css2?family=Faculty+Glyphic&display=swap',
+          andalus: 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap',
+          digital: 'https://fonts.googleapis.com/css2?family=VT323&display=swap',
+          ssg: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap',
+          dune: 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap'
+        };
+        var theme = 'islamic';
+        try {
+          theme = localStorage.getItem('selectedTheme') || 'islamic';
+        } catch (e) {}
+        if (!themeFonts[theme]) {
+          theme = 'islamic';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var href = themeFonts[theme];
+        var preload = document.createElement('link');
+        preload.id = 'theme-font-preload';
+        preload.rel = 'preload';
+        preload.as = 'style';
+        preload.href = href;
+        document.head.appendChild(preload);
+        var stylesheet = document.createElement('link');
+        stylesheet.id = 'theme-font-stylesheet';
+        stylesheet.rel = 'stylesheet';
+        stylesheet.href = href;
+        document.head.appendChild(stylesheet);
+      })();
+    </script>
 
     <!-- Structured Data for Rich Results -->
     <script type="application/ld+json">

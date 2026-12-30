@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
   theme: {
@@ -12,19 +12,77 @@ const props = defineProps({
   }
 })
 
+const THEME_ASSETS = {
+  islamic: {
+    grid: () => import('@/assets/images/Rub_El_Hizb.svg'),
+    feature: () => import('@/assets/images/istif_hat.svg')
+  },
+  sufi: {
+    feature: () => import('@/assets/images/vav-elif.png')
+  },
+  ottoman: {
+    grid: () => import('@/assets/images/ottoman_tezhip_karo.svg'),
+    feature: () => import('@/assets/images/selim_tughra.svg')
+  },
+  seljuk: {
+    grid: () => import('@/assets/images/seljuk-star.svg'),
+    feature: () => import('@/assets/images/seljuk_eagle.svg')
+  },
+  andalus: {
+    feature: () => import('@/assets/images/andalus_coa_alt.svg')
+  },
+  dune: {},
+  ssg: {},
+  dark: {},
+  light: {}
+}
+
+const gridUrl = ref('')
+const featureUrl = ref('')
+let loadToken = 0
+
 const isVisible = computed(() => {
-  return [
-    'islamic',
-    'sufi',
-    'ottoman',
-    'seljuk',
-    'dark',
-    'light',
-    'dune',
-    'andalus',
-    'ssg'
-  ].includes(props.theme)
+  return Object.prototype.hasOwnProperty.call(THEME_ASSETS, props.theme)
 })
+
+const toCssUrl = (value) => {
+  const escaped = String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+  const result = `url("${escaped}")`
+  return result
+}
+
+const gridStyle = computed(() => {
+  const result = gridUrl.value ? { backgroundImage: toCssUrl(gridUrl.value) } : undefined
+  return result
+})
+
+const loadThemeAssets = async (theme) => {
+  const token = ++loadToken
+  const loaders = THEME_ASSETS[theme]
+
+  gridUrl.value = ''
+  featureUrl.value = ''
+
+  if (loaders) {
+    const [gridModule, featureModule] = await Promise.all([
+      loaders.grid ? loaders.grid() : Promise.resolve(null),
+      loaders.feature ? loaders.feature() : Promise.resolve(null)
+    ])
+
+    if (token === loadToken) {
+      gridUrl.value = gridModule?.default || ''
+      featureUrl.value = featureModule?.default || ''
+    }
+  }
+}
+
+watch(
+  () => props.theme,
+  (theme) => {
+    loadThemeAssets(theme)
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -33,62 +91,62 @@ const isVisible = computed(() => {
     class="fixed inset-0 pointer-events-none overflow-hidden transition-colors duration-500"
   >
     <transition name="theme-transition" mode="out-in">
-      <!-- Islamic Theme Patterns -->
       <div v-if="theme === 'islamic'" class="islamic-patterns" key="islamic">
         <div class="main-content">
           <div class="pattern-container">
-            <div class="rub-el-hizb-grid"></div>
-            <img v-if="showPattern" src="@/assets/images/istif_hat.svg" class="hat-calligraphy" />
+            <div class="rub-el-hizb-grid" :style="gridStyle"></div>
+            <img
+              v-if="showPattern && featureUrl"
+              :src="featureUrl"
+              class="hat-calligraphy"
+              alt=""
+            />
           </div>
         </div>
       </div>
 
-      <!-- Sufi Theme Patterns -->
       <div v-else-if="theme === 'sufi'" class="sufi-patterns" key="sufi">
         <div class="main-content">
-          <!-- Center Calligraphy -->
           <div class="center-calligraphy">
-            <!-- <img src="@/assets/images/cifte_vav.svg" class="hat-calligraphy"> -->
-            <img v-if="showPattern" src="@/assets/images/vav-elif.png" class="hat-calligraphy" />
+            <img
+              v-if="showPattern && featureUrl"
+              :src="featureUrl"
+              class="hat-calligraphy"
+              alt=""
+            />
           </div>
 
-          <!-- Decorative Border -->
           <div class="decorative-border"></div>
         </div>
       </div>
 
-      <!-- Ottoman Theme -->
       <div v-else-if="theme === 'ottoman'" class="ottoman-patterns" key="ottoman">
         <div class="main-content">
           <div class="pattern-container">
-            <div class="tezhip-grid"></div>
-            <img v-if="showPattern" src="@/assets/images/selim_tughra.svg" class="ottoman-tughra" />
+            <div class="tezhip-grid" :style="gridStyle"></div>
+            <img v-if="showPattern && featureUrl" :src="featureUrl" class="ottoman-tughra" alt="" />
           </div>
         </div>
       </div>
 
-      <!-- Seljuk Theme Patterns -->
       <div v-else-if="theme === 'seljuk'" class="seljuk-patterns" key="seljuk">
         <div class="main-content">
           <div class="pattern-container">
-            <div class="star-grid"></div>
-            <img v-if="showPattern" src="@/assets/images/seljuk_eagle.svg" class="seljuk-eagle" />
+            <div class="star-grid" :style="gridStyle"></div>
+            <img v-if="showPattern && featureUrl" :src="featureUrl" class="seljuk-eagle" alt="" />
           </div>
         </div>
       </div>
 
-      <!-- Dune Theme Patterns -->
       <div v-else-if="theme === 'dune'" class="dune-patterns" key="dune">
         <div class="main-content">
           <div class="pattern-container">
             <div class="sand-ripples"></div>
             <div class="spice-dust"></div>
-            <!-- <img v-if="showPattern" src="@/assets/images/shai_hulud.svg" class="dune-worm"> -->
           </div>
         </div>
       </div>
 
-      <!-- SSG Theme Patterns -->
       <div v-else-if="theme === 'ssg'" class="ssg-patterns" key="ssg">
         <div class="main-content">
           <div class="pattern-container">
@@ -97,13 +155,12 @@ const isVisible = computed(() => {
         </div>
       </div>
 
-      <!-- Andalus Theme Patterns -->
       <div v-else-if="theme === 'andalus'" class="andalus-patterns" key="andalus">
         <div class="main-content">
           <div class="pattern-container">
             <div class="sebka-lattice"></div>
             <div class="arch-pattern"></div>
-            <img v-if="showPattern" src="@/assets/images/andalus_coa_alt.svg" class="andalus-coa" />
+            <img v-if="showPattern && featureUrl" :src="featureUrl" class="andalus-coa" alt="" />
           </div>
         </div>
       </div>
@@ -122,7 +179,6 @@ const isVisible = computed(() => {
   opacity: 0;
 }
 
-// Islamic Theme
 .islamic-patterns {
   @apply transition-opacity duration-500;
   .main-content {
@@ -139,7 +195,6 @@ const isVisible = computed(() => {
 
   .rub-el-hizb-grid {
     @apply absolute inset-0;
-    background-image: url('@/assets/images/Rub_El_Hizb.svg');
     background-size: 60px 60px;
     background-repeat: repeat;
     opacity: 0.15;
@@ -151,7 +206,6 @@ const isVisible = computed(() => {
   }
 }
 
-// Sufi Theme
 .sufi-patterns {
   @apply transition-opacity duration-500;
   .center-calligraphy {
@@ -161,28 +215,6 @@ const isVisible = computed(() => {
       @apply opacity-10;
       width: 200px;
       height: auto;
-    }
-  }
-
-  .side-elements {
-    @apply absolute inset-0;
-
-    .vav-left {
-      @apply absolute opacity-10;
-      width: 200px;
-      height: auto;
-      left: 10%;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-
-    .vav-right {
-      @apply absolute opacity-10;
-      width: 200px;
-      height: auto;
-      right: 10%;
-      top: 50%;
-      transform: translateY(-50%) scaleX(-1);
     }
   }
 
@@ -200,7 +232,6 @@ const isVisible = computed(() => {
   }
 }
 
-// Ottoman Theme
 .ottoman-patterns {
   @apply transition-opacity duration-500;
   .main-content {
@@ -215,7 +246,6 @@ const isVisible = computed(() => {
   }
   .tezhip-grid {
     @apply absolute inset-0;
-    background-image: url('@/assets/images/ottoman_tezhip_karo.svg');
     background-size: 120px 120px;
     background-repeat: repeat;
     opacity: 0.1;
@@ -228,7 +258,6 @@ const isVisible = computed(() => {
   }
 }
 
-// Seljuk Theme
 .seljuk-patterns {
   @apply transition-opacity duration-500;
   .main-content {
@@ -245,7 +274,6 @@ const isVisible = computed(() => {
 
   .star-grid {
     @apply absolute inset-0;
-    background-image: url('@/assets/images/seljuk-star.svg');
     background-size: 80px 80px;
     background-repeat: repeat;
     opacity: 0.1;
@@ -253,72 +281,11 @@ const isVisible = computed(() => {
     mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
   }
 
-  .border-pattern {
-    @apply fixed inset-x-0 h-40;
-
-    &.top {
-      @apply top-0;
-      background-image: linear-gradient(to bottom, theme('colors.primary'), transparent);
-      opacity: 0.05;
-      mask-image: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 20px,
-        black 20px,
-        black 40px
-      );
-    }
-
-    &.bottom {
-      @apply bottom-0;
-      background-image: linear-gradient(to top, theme('colors.primary'), transparent);
-      opacity: 0.05;
-      mask-image: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 20px,
-        black 20px,
-        black 40px
-      );
-    }
-  }
-
-  .side-pattern {
-    @apply fixed top-0 bottom-0 w-40;
-
-    &.left {
-      @apply left-0;
-      background-image: linear-gradient(to right, theme('colors.primary'), transparent);
-      opacity: 0.05;
-      mask-image: repeating-linear-gradient(
-        90deg,
-        transparent,
-        transparent 20px,
-        black 20px,
-        black 40px
-      );
-    }
-
-    &.right {
-      @apply right-0;
-      background-image: linear-gradient(to left, theme('colors.primary'), transparent);
-      opacity: 0.05;
-      mask-image: repeating-linear-gradient(
-        90deg,
-        transparent,
-        transparent 20px,
-        black 20px,
-        black 40px
-      );
-    }
-  }
-
   .seljuk-eagle {
     @apply absolute bottom-10 right-1/2 translate-x-1/2  max-w-80 lg:max-w-96 opacity-20;
   }
 }
 
-// Dune Theme
 .dune-patterns {
   @apply transition-opacity duration-500;
   .main-content {
@@ -354,10 +321,6 @@ const isVisible = computed(() => {
     animation: float 60s infinite linear;
   }
 
-  .dune-worm {
-    @apply absolute bottom-10 right-1/2 translate-x-1/2  max-w-80 lg:max-w-96 opacity-20;
-  }
-
   @keyframes float {
     0% {
       background-position: 0 0;
@@ -368,7 +331,6 @@ const isVisible = computed(() => {
   }
 }
 
-// Andalus Theme
 .andalus-patterns {
   @apply transition-opacity duration-500;
   .main-content {
@@ -408,11 +370,9 @@ const isVisible = computed(() => {
   }
   .andalus-coa {
     @apply absolute bottom-[50px] right-1/2 translate-x-1/2  max-w-80 h-64 lg:max-w-96 opacity-20;
-    // @apply absolute bottom-5 right-1/2 translate-x-1/2  max-w-80 h-96 lg:max-w-96 opacity-20;
   }
 }
 
-// SSG Theme
 .ssg-patterns {
   @apply transition-opacity duration-500;
   .main-content {

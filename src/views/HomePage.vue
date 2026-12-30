@@ -3,8 +3,8 @@ import { ref, computed, onMounted } from 'vue'
 import CountdownPage from './CountdownPage.vue'
 import ThemePatterns from '../components/ThemePatterns.vue'
 import CitySelector from '../components/CitySelector.vue'
+import { DEFAULT_THEME, applyThemeFont } from '../utils/themeFonts'
 
-const DEFAULT_THEME = 'islamic'
 const city = ref(localStorage.getItem('selectedCity') || 'Ankara')
 const showCountdown = ref(false)
 const currentTheme = ref(localStorage.getItem('selectedTheme') || DEFAULT_THEME)
@@ -43,6 +43,7 @@ const handleThemeChange = (event) => {
     currentTheme.value = newTheme
     html.setAttribute('data-theme', newTheme)
     localStorage.setItem('selectedTheme', newTheme)
+    applyThemeFont(newTheme)
     document.body.classList.remove('theme-transitioning')
   }, 500)
 }
@@ -73,6 +74,7 @@ onMounted(() => {
   const savedTheme = localStorage.getItem('selectedTheme') || DEFAULT_THEME
   currentTheme.value = savedTheme
   html.setAttribute('data-theme', savedTheme)
+  applyThemeFont(savedTheme)
 
   if (localStorage.getItem('selectedCity')) {
     showCountdown.value = true
