@@ -1,4 +1,4 @@
-import { cityPageMeta } from '@/utils/citySlug'
+import { cityPageMeta, findCityBySlug, parseCitySlugFromPath } from '@/utils/citySlug'
 
 const HOME_TITLE = 'Iftar.app - Iftara ne kadar kaldı?'
 const HOME_DESCRIPTION =
@@ -72,6 +72,21 @@ export function syncCityPath(cityName, { replace = false } = {}) {
 }
 
 export function isOnCityPath() {
-  const path = `${window.location.pathname}`.replace(/\/+$/, '') || '/'
-  return path !== '/'
+  const slug = parseCitySlugFromPath(window.location.pathname)
+  return !!findCityBySlug(slug)
+}
+
+export function syncHomePath({ replace = false } = {}) {
+  const current = `${window.location.pathname}`.replace(/\/+$/, '') || '/'
+  let changed = false
+
+  if (current !== '/') {
+    const method = replace ? 'replaceState' : 'pushState'
+    window.history[method]({}, '', '/')
+    changed = true
+  }
+
+  applyHomeDocumentMeta()
+
+  return changed
 }

@@ -1,5 +1,7 @@
-import { cities } from '@/data/cities'
-import { normalizeTurkish } from '@/utils/diyanetFormat'
+import { cities } from '../data/cities.js'
+import { normalizeTurkish } from './diyanetFormat.js'
+
+export const SITE_ORIGIN = 'https://iftar.app'
 
 export function toCitySlug(cityName) {
   let slug = ''
@@ -35,9 +37,21 @@ export function getCityPath(cityName) {
   return path
 }
 
+export function getCityHtmlFileName(cityNameOrSlug) {
+  const slug = toCitySlug(cityNameOrSlug) || String(cityNameOrSlug || '').toLowerCase()
+  let fileName = ''
+
+  if (slug) {
+    fileName = `${slug}.html`
+  }
+
+  return fileName
+}
+
 export function parseCitySlugFromPath(pathname) {
   const raw = String(pathname || '/')
-  const trimmed = raw.replace(/\/+$/, '') || '/'
+  const withoutHtml = raw.replace(/\.html$/i, '')
+  const trimmed = withoutHtml.replace(/\/+$/, '') || '/'
   let slug = null
 
   if (trimmed !== '/') {
@@ -51,20 +65,60 @@ export function parseCitySlugFromPath(pathname) {
   return slug
 }
 
+export function isCitySlugPath(pathname) {
+  const slug = parseCitySlugFromPath(pathname)
+  let isCity = false
+
+  if (slug) {
+    isCity = !!findCityBySlug(slug)
+  }
+
+  return isCity
+}
+
 export function cityPageMeta(cityName) {
+  const slug = toCitySlug(cityName)
+  const path = getCityPath(cityName)
   const title = `${cityName} iftar vakti | iftar.app`
   const description =
     `${cityName} için iftar ve imsak sayacı ile namaz vakitleri. ` +
     `Ramazan 2027 imsakiyesi ve günlük vakitler iftar.app üzerinde.`
-  const path = getCityPath(cityName)
-  const canonical = `https://iftar.app${path}`
+  const canonical = `${SITE_ORIGIN}${path}`
   const heading = `${cityName} iftar vakti`
 
   return {
+    slug,
     title,
     description,
     path,
     canonical,
-    heading
+    heading,
+    htmlFileName: getCityHtmlFileName(slug)
   }
+}
+
+export function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+export function buildCityDirectoryHtml() {
+  const links = cities
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+    .map((city) => {
+      const meta = cityPageMeta(city.name)
+      return `<a href="${meta.path}">${escapeHtml(city.name)}</a>`
+    })
+    .join('\n      ')
+
+  return `<nav class="city-seo-nav" aria-label="Türkiye şehir iftar vakitleri">
+    <p class="city-seo-nav__title">Türkiye iftar vakitleri</p>
+    <div class="city-seo-nav__links">
+      ${links}
+    </div>
+  </nav>`
 }

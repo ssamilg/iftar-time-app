@@ -36,18 +36,21 @@ describe('parseCitySlugFromPath', () => {
   it('reads a single-segment city path', () => {
     expect(parseCitySlugFromPath('/istanbul')).toBe('istanbul')
     expect(parseCitySlugFromPath('/istanbul/')).toBe('istanbul')
+    expect(parseCitySlugFromPath('/istanbul.html')).toBe('istanbul')
     expect(parseCitySlugFromPath('/')).toBeNull()
     expect(parseCitySlugFromPath('/a/b')).toBeNull()
   })
 })
 
 describe('getCityPath and cityPageMeta', () => {
-  it('builds path and SEO copy for a city', () => {
+  it('builds no-trailing-slash path and SEO copy for a city', () => {
     expect(getCityPath('İstanbul')).toBe('/istanbul')
 
     const meta = cityPageMeta('İstanbul')
     expect(meta.heading).toBe('İstanbul iftar vakti')
     expect(meta.title).toContain('İstanbul iftar vakti')
     expect(meta.canonical).toBe('https://iftar.app/istanbul')
+    expect(meta.htmlFileName).toBe('istanbul.html')
+    expect(meta.path.endsWith('/')).toBe(false)
   })
 })

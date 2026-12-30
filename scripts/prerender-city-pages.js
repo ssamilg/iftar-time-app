@@ -1,38 +1,17 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cities } from '../src/data/cities.js'
-import { normalizeTurkish } from '../src/utils/diyanetFormat.js'
+import {
+  SITE_ORIGIN,
+  buildCityDirectoryHtml,
+  cityPageMeta,
+  escapeHtml
+} from '../src/utils/citySlug.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
 const distDir = join(root, 'dist')
-const siteOrigin = 'https://iftar.app'
-
-function toCitySlug(cityName) {
-  return normalizeTurkish(String(cityName)).toLowerCase()
-}
-
-function cityPageMeta(cityName) {
-  const slug = toCitySlug(cityName)
-  const path = `/${slug}`
-  const title = `${cityName} iftar vakti | iftar.app`
-  const description =
-    `${cityName} için iftar ve imsak sayacı ile namaz vakitleri. ` +
-    `Ramazan 2027 imsakiyesi ve günlük vakitler iftar.app üzerinde.`
-  const canonical = `${siteOrigin}${path}`
-  const heading = `${cityName} iftar vakti`
-
-  return { slug, path, title, description, canonical, heading }
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
 
 function replaceTagContent(html, pattern, replacement) {
   return html.replace(pattern, replacement)
@@ -82,30 +61,9 @@ function injectCityHtml(shellHtml, cityName) {
     /<link rel="canonical" href="[^"]*">/i,
     `<link rel="canonical" href="${safeCanonical}">`
   )
-  html = html.replace(
-    /<div id="app"><\/div>/i,
-    `<div id="app"><h1>${safeHeading}</h1></div>`
-  )
+  html = html.replace(/<div id="app"><\/div>/i, `<div id="app"><h1>${safeHeading}</h1></div>`)
 
   return html
-}
-
-function buildCityDirectoryHtml() {
-  const links = cities
-    .slice()
-    .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-    .map((city) => {
-      const meta = cityPageMeta(city.name)
-      return `<a href="${meta.path}">${escapeHtml(city.name)}</a>`
-    })
-    .join('\n      ')
-
-  return `<nav class="city-seo-nav" aria-label="Türkiye şehir iftar vakitleri">
-    <p class="city-seo-nav__title">Türkiye iftar vakitleri</p>
-    <div class="city-seo-nav__links">
-      ${links}
-    </div>
-  </nav>`
 }
 
 function ensureCityNav(html) {
@@ -121,9 +79,9 @@ function ensureCityNav(html) {
 function buildSitemapXml() {
   const today = new Date().toISOString().slice(0, 10)
   const urls = [
-    { loc: `${siteOrigin}/`, priority: '1.0' },
+    { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
     ...cities.map((city) => ({
-      loc: `${siteOrigin}${cityPageMeta(city.name).path}`,
+      loc: `${SITE_ORIGIN}${cityPageMeta(city.name).path}`,
       priority: '0.8'
     }))
   ]
@@ -151,13 +109,17 @@ function assertPrerender(shellHtml) {
 
   for (const city of cities) {
     const meta = cityPageMeta(city.name)
-    const filePath = join(distDir, meta.slug, 'index.html')
+    const filePath = join(distDir, meta.htmlFileName)
 
     try {
       const html = readFileSync(filePath, 'utf8')
 
       if (!html.includes(`<title>${escapeHtml(meta.title)}</title>`)) {
         missing.push(`${meta.slug}:title`)
+      }
+
+      if (!html.includes(`content="${escapeHtml(meta.description)}"`)) {
+        missing.push(`${meta.slug}:description`)
       }
 
       if (!html.includes(`<h1>${escapeHtml(meta.heading)}</h1>`)) {
@@ -167,6 +129,14 @@ function assertPrerender(shellHtml) {
       if (!html.includes(`href="${escapeHtml(meta.canonical)}"`)) {
         missing.push(`${meta.slug}:canonical`)
       }
+
+      if (!html.includes(`property="og:url" content="${escapeHtml(meta.canonical)}"`)) {
+        missing.push(`${meta.slug}:og:url`)
+      }
+
+      if (meta.path.endsWith('/')) {
+        missing.push(`${meta.slug}:trailing-slash-path`)
+      }
     } catch {
       missing.push(`${meta.slug}:file`)
     }
@@ -174,6 +144,9 @@ function assertPrerender(shellHtml) {
 
   const sitemap = readFileSync(join(distDir, 'sitemap.xml'), 'utf8')
   const locCount = (sitemap.match(/<loc>/g) || []).length
+  const trailingSlashCityLoc = cities.some((city) => {
+    return sitemap.includes(`<loc>${SITE_ORIGIN}${cityPageMeta(city.name).path}/</loc>`)
+  })
 
   if (cities.length !== 81) {
     throw new Error(`Expected 81 cities, found ${cities.length}`)
@@ -181,6 +154,10 @@ function assertPrerender(shellHtml) {
 
   if (locCount !== 82) {
     throw new Error(`Expected sitemap with 82 locs (home + 81), found ${locCount}`)
+  }
+
+  if (trailingSlashCityLoc) {
+    throw new Error('Sitemap must use no-trailing-slash city URLs')
   }
 
   if (!shellHtml.includes('id="app"')) {
@@ -200,15 +177,13 @@ function main() {
 
   for (const city of cities) {
     const meta = cityPageMeta(city.name)
-    const cityDir = join(distDir, meta.slug)
-    mkdirSync(cityDir, { recursive: true })
-    writeFileSync(join(cityDir, 'index.html'), injectCityHtml(shellHtml, city.name))
+    writeFileSync(join(distDir, meta.htmlFileName), injectCityHtml(shellHtml, city.name))
   }
 
   writeFileSync(join(distDir, 'sitemap.xml'), buildSitemapXml())
   assertPrerender(shellHtml)
 
-  console.log(`Prerendered ${cities.length} city pages and sitemap.xml`)
+  console.log(`Prerendered ${cities.length} city HTML files and sitemap.xml`)
 }
 
 main()
